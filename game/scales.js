@@ -1,21 +1,17 @@
 import {hints,seek,stamp} from './riddles.js'
 import {msg,who} from './journey.js'
-const faces=[
- ['灯　鱼　铃　荷　','铃　荷　灯　鱼　'],
- ['春花　秋月霜　叶','叶　花月　秋霜春'],
- ['日鸟山雪木星月舟','雪山舟鸟月日木星']
-]
+const faces=['灯　鱼　铃　荷　','铃　荷　灯　鱼　']
 export function scales(w,d,save,record){
  let a=d.memory={on:false,closed:false,reveal:0,tiles:[],hint:hints(),matched:[],turns:0}
  d.hint=a.hint
  const done=()=>a.tiles[0].length===a.matched.length
- const exposed=o=>a.reveal>0||a.hint.on||a.pick[o.i]===o||a.matched.includes(o.glyph)||o.flash>0
+ const exposed=()=>true
  function open(data){
- a.on=true;a.closed=false;a.reveal=[2.617,1.452,.846][d.phase];a.wait=.266
+ a.on=true;a.closed=false;a.reveal=0;a.wait=.266
  a.turns=data?.turns||0;a.matched=data?.matched?.slice()||[]
- a.tiles=faces[d.phase].map((row,i)=>[...row].flatMap((glyph,j)=>glyph==='　'?[]:[{...d.sigils[i][j],glyph,flash:0}]))
+ a.tiles=faces.map((row,i)=>[...row].flatMap((glyph,j)=>glyph==='　'?[]:[{...d.sigils[i][j],glyph,flash:0}]))
  a.pick=[null,null];a.over=[null,null];a.hint.clear()
- w.say('看清两边的花纹，在各自的灵台翻出同一对。',2.201)
+ w.say('两人选相同花纹',2.201)
  }
  function pack(){
  if(!d.offering)return null
@@ -53,7 +49,7 @@ export function scales(w,d,save,record){
  }else{
  w.emit({type:'late',i:0,n:55})
  u.flash=v.flash=1.816;a.wait=.395
- w.say('这两个不同，记住它们的位置。',1.621)
+ w.say('换一对试试',1.621)
  }
  a.pick=[null,null]
  }
@@ -62,7 +58,7 @@ export function scales(w,d,save,record){
  if(done())return msg('一对都没落下！')
  let a0=a.pick[i],b=a.pick[1-i],o=a.over[i]
  if(a0)return who(w,1-i,'让搭档找「'+a0.glyph+'」')
- if(o&&!a.matched.includes(o.glyph))return msg('按 {skill} 翻鳞'+(b?'　找「'+b.glyph+'」':'　长按看提示'))
+ if(o&&!a.matched.includes(o.glyph))return msg('按 {skill} 翻鳞'+(b?'　找「'+b.glyph+'」':''))
  return msg(b?'搭档翻出「'+b.glyph+'」，找另一片':'走到一片鳞上，按 {skill} 翻开')
  }
  function board(){
@@ -70,7 +66,7 @@ export function scales(w,d,save,record){
  let pair=a.pick.map(o=>stamp(o?.glyph||'？',!!o))
  return '<em>烬 '+pair[0]+'</em>　两岸找出相同的字　<i>'+pair[1]+' 汐</i>'
  }
- const status=()=>['寻鳞　'+(d.phase+1)+' / 3　·　'+a.matched.length+' / '+a.tiles[0].length+' 对　·　试了 '+a.turns+' 次',a.matched.length/a.tiles[0].length]
+ const status=()=>['寻鳞　'+a.matched.length+' / '+a.tiles[0].length+' 对',a.matched.length/a.tiles[0].length]
  if(save.offering){
  if(!save.memory?.closed){open(save.memory);d.started=true}
  else a.closed=true

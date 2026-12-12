@@ -44,6 +44,7 @@ export function prism(w,{add,enter,anchor},save){
  function before(k,dt){
  if(d.done)return
  d.hint.update(k,dt)
+ if(!d.hint.on)d.hint.prompt(30)
  for(let i=0;i<2;i++){
  let m=k[i],p=w.actors[i],s=d.travel[i]
  d.flash[i]=max(0,d.flash[i]-dt)
@@ -55,6 +56,10 @@ export function prism(w,{add,enter,anchor},save){
  d.aim[i]=u>v?(m.x>0?1:3):(m.z>0?2:0)
  }
  if(!s&&d.queue[i]>.001){
+ if(max(u,v)<.22){
+ const path=plan()?.[0]
+ if(path?.i===i)d.aim[i]=path.v
+ }
  d.queue[i]=0
  let home=slab(i)
  d.travel[i]={time:0,x:p.x,z:p.z,from:home,dt:0,to:null,manual:false,boost:false}
@@ -145,7 +150,7 @@ export function prism(w,{add,enter,anchor},save){
  if(s&&!s.bad&&s.time<.504)return msg('空中按 {skill} 冲刺，或按住 {jump}')
  if(d.hint.on){
  let a=plan()?.[0]
- if(a)return a.i===i?msg('朝 '+arrow[a.v]+' 瞄准，长按 {jump} 跃到光圈',b.slabs[a.u],'下一步',1.382):who(w,1-i,'让搭档先跳一步')
+ if(a)return a.i===i?msg(arrow[a.v]+'　长按 {jump} 自动瞄准',b.slabs[a.u],'下一步',1.382):who(w,1-i,'让搭档先跳一步')
  }
  let issue=s?.bad||err(i)
  if(issue&&(d.flash[i]||hypot(w.actors[i].vx,w.actors[i].vz)>.049))return msg(move+'　'+text[issue])
@@ -159,12 +164,12 @@ export function prism(w,{add,enter,anchor},save){
  function board(){
  if(d.done)return ''
  if(!remaining())return '<em>烬</em> 和 <i>汐</i> 分别站到同色月门上'
- if(d.hint.on)return '按亮圈指引移动　·　金镜归烬，青镜归汐，白镜共用'
+ if(d.hint.on)return '跟着亮圈收月晶'
  if(d.n===0)return '收齐 <em>金晶</em> 和 <i>青晶</i>　·　丝线拉紧时，让搭档跟上'
  if(d.n===3)return '白色月晶谁都能拿　·　隔两列时最多差一排'
  return '<em>烬走金镜</em>　白镜共用　<i>汐走青镜</i>　·　收齐月晶再进门'
  }
  return {d,plan,slab,next,err,before,after,drive,guide,board,shared:()=>true,reveal:()=>d.hint.prompt(8),
  keys:i=>['瞄准','长按踏光','空中加速'],
- status:()=>['牵月桥　'+(d.n+1)+' / '+bridges.length+'　'+titles[d.n]+'　·　月晶 '+bitCount(d.at[2])+' / '+bitCount(b.mask),(d.n+(d.done?1:bitCount(d.at[2])/(bitCount(b.mask)+1)))/bridges.length]}
+ status:()=>['牵月桥　·　月晶 '+bitCount(d.at[2])+' / '+bitCount(b.mask),(d.n+(d.done?1:bitCount(d.at[2])/(bitCount(b.mask)+1)))/bridges.length]}
 }

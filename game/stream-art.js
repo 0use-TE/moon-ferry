@@ -1,4 +1,3 @@
-import {mazeArt} from './maze-art'
 import {colors as C,TAU,makeGroup,rv,color,halo,rng} from './craft'
 import {seal,lantern,ember,jade,pearl} from './carving'
 import {bend,laneX} from './stream'
@@ -80,7 +79,7 @@ function tools(ctx,root,i){
  return {log,hoop,rocks}
 }
 export function streamArt(ctx,root,w){
- const d=w.place.d,canals=makeGroup(root),river=canal(ctx,canals,d,bend),board=mazeArt(ctx,root,w)
+ const d=w.place.d,canals=makeGroup(root),river=canal(ctx,canals,d,bend)
  const boards=[0,1].map(i=>leaf(ctx,root,i))
  let units=[]
  for(let j=0;j<4;j++){
@@ -93,25 +92,23 @@ export function streamArt(ctx,root,w){
  }
  return {span:14,noShade:true,
  view(i){
- if(d.maze.on)return board.view()
  let r=d.ride[i],x=laneX(i)+bend(d.flow),y=w.actors[i].y
  return {eye:[x+r.x*.348,4.843+(y-.48)*.194,8.753],look:[laneX(i)+bend(d.flow+9.13)+r.x*.172,1.164,-4.611],fov:61.74}
  },
  shot:f=>({eye:[-14.357+14.36*f,5.442+1.221*f,6.5+6.374*f],look:[.426,1.419,-1.127-f*4.178],fov:62.74}),
  animate(t,a){
- canals.visible=!d.maze.on;board.draw(t)
  if(canals.visible)river(t,a)
  for(let i=0;i<2;i++){
  let {deck,wake}=boards[i],p=w.actors[i],r=d.ride[i]
  deck.position.set(mix(p.px,p.x,a),mix(p.py,p.y,a),p.z)
- deck.rotation.set(-.06+.047*sin(t*3.299)+.192*p.vy/9,d.maze.on?p.angle+PI:-r.tilt*.623,-r.tilt*.518+.059*cos(t*3.848))
+ deck.rotation.set(-.06+.047*sin(t*3.299)+.192*p.vy/9,-r.tilt*.623,-r.tilt*.518+.059*cos(t*3.848))
  wake.position.set(deck.position.x,.014,1.13)
  wake.rotation.y=-.191*r.tilt;wake.visible=!!p.floor&&d.speed>1
  wake.scale.set(1+.079*sin(t*11.27),1,.97+.107*sin(9.31*t))
  deck.scale.setScalar(1-.13*ease(r.shock/.342))
  }
  for(let [j,set]of units.entries())for(let i=0;i<2;i++){
- let row=d.target[j][i],{o,props}=set[i],z=row.z-(1-a)*d.speed/120,visible=!d.maze.on&&!d.finish&&z>-63
+ let row=d.target[j][i],{o,props}=set[i],z=row.z-(1-a)*d.speed/120,visible=!d.finish&&z>-63
  o.group.visible=visible
  if(visible){
  o.group.position.set(row.x,row.y+.113*sin(t*3.71+j*2),z)

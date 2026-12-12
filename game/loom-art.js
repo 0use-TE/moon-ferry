@@ -127,7 +127,7 @@ export function loomArt(ctx,root,w){
  let x=s*13.666,h=o.y+.349
  b.pillar(x,h*.483,Z,.268,.239,h+.309,C.crimson,9)
  b.pillar(x,h-.09,Z,.397,.397,.173,gold,9,3)
- if(j%4===3){
+ if(j===d.trips.length-1){
  rocks(b,x,Z-8.841,2.28,2.16,R)
  pavilion(b,g,x,1.738,Z-8.841,3.495,2.685,R,true)
  willow(b,x+2.516*s,1.237,Z-4.219,5.267,-s,R)
@@ -137,7 +137,7 @@ export function loomArt(ctx,root,w){
  }
  lotusField(b,g,x,Z-2.541,1.626,R,9)
  if(j%4===2)lampLine(b,g,[x,h+5.714,Z+9.421],[x,h+6.973,Z-6.069],1.838,8,.291)
- if(j%4===0&&j<12){
+ if(j===0){
  let U=x+s*.833,V=Z-8.42
  for(let z of [Z+2.344,Z-5.41,Z-12.249,V-9.714]){
  b.pillar(U,3.814,z,.393,.268,8.71,0x8c291d,8)

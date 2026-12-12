@@ -1,4 +1,3 @@
-import {windPanel} from './windlock-art'
 import {makeGroup,put,rv,colors as C,color,TAU,rng} from './craft'
 import {building,board,dyes,twin,focusRing,pad,lampLine} from './scenery'
 import {lantern,seal,hanging,grass} from './carving'
@@ -26,7 +25,7 @@ function isle(ctx,root,o,i,r){
  b.orb(s*(X+.03+.27*sin(k*.381)),Y,-.176+k*.035,h*1.3,h,h,0x75b797,4,4)
  }
  let sign=(i+j)%2===0?1:-1
- if(j%3!==2||j===20){
+ if(j%3!==2||!o.next){
  let u=s*(X+.097),v=sign*.895
  b.orb(u,-.587,v,.942,.701,.989,0x416151,6,4)
  pine(b,u,-.156,v,r(2.982,4.117),s,r,j%3===1,true)
@@ -55,9 +54,9 @@ function isle(ctx,root,o,i,r){
  lantern(b,g,u,.483,-1.318,.217,true)
  }
  }
- if(high||j===20)pad(b,{x:0,y:0,z:0},i,1.714,true)
+ if(high||!o.next)pad(b,{x:0,y:0,z:0},i,1.714,true)
  else seal(b,0,.032,0,1.578,C.gold,false,1)
- if(j<20){
+ if(o.next){
  let a=atan2(o.next.x-x,z-o.next.z)
  const move=(u,v)=>[v*sin(a)+u*cos(a),.043,-v*cos(a)+u*sin(a)]
  for(let a of [-1,1])for(let v of [2.021,2.334])b.rod(move(.316*a,v),move(0,v+.252),.051,twin[i],.056,4,7.239)
@@ -109,9 +108,7 @@ export function windArt(ctx,root,w){
  for(let s of [-1,1])b.pillar(s*7.29,last.y+2.054,last.z-2.187,.093,.071,4.23,C.crimson,7)
  pack()
  let sails=[0,1].map(i=>wings(ctx,root,i))
- let panel=windPanel(ctx,root,w)
  function animate(t,a){
- panel.draw(t)
  let [left,right]=w.actors
  const near=(z,r=72)=>min(abs(left.z-z),abs(right.z-z))<r
  for(let {o,island} of pieces)island.visible=near(o.z)
@@ -121,7 +118,7 @@ export function windArt(ctx,root,w){
  }
  for(let i=0;i<2;i++){
  let p=w.actors[i],track=tracks[i],next=d.rows[i][d.at[i]+1]
- track.visible=!d.lock.on&&!!next
+ track.visible=!!next
  if(next){track.position.set(next.x,next.y+.037*sin(t*3.42),next.z);track.rotation.y=t*.48}
  sails[i](p,t,a,d.flight[i],.931)
  }
@@ -129,5 +126,5 @@ export function windArt(ctx,root,w){
  end.py=end.y=last.y+1.49+.333*sin(1.74*t);end.bank=.22*sin(1.23*t)
  kite(end,t,a,1,1.337)
  }
- return {animate,view:panel.view,usesView:()=>d.lock.on,shot:f=>({eye:[-12.31+f*16.92,20.94-f*2.33,30.84-f*1.43],look:[0,12.61+f*.995,13.73-f*9.69],fov:57.47})}
+ return {animate,shot:f=>({eye:[-12.31+f*16.92,20.94-f*2.33,30.84-f*1.43],look:[0,12.61+f*.995,13.73-f*9.69],fov:57.47})}
 }

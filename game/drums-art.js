@@ -1,4 +1,4 @@
-import {letter} from './inscription'
+import {shower} from './weather'
 import {building,bank,board,pad,focusRing,titleBoard,twin,dyes,lampLine} from './scenery'
 import {makeGroup,TAU,colors as C,rv,color} from './craft'
 import {lantern,seal,pearl,hanging} from './carving'
@@ -6,16 +6,15 @@ import {roof} from './estuary'
 import {ease,clamp} from './world'
 const {PI,sin,cos,abs,max,min}=Math
 export function drumsArt(ctx,root,w){
+ const rain=shower(root,{sx:36,sy:19,sz:31,n:2807,down:15.58,r:.014,len:18.5,tint:0x9de5ff,opacity:.637,wind:1.062})
  const {b,g,pack}=building(ctx,root)
- let notes=[],d=w.place.d,sets=[],wall=makeGroup(root,0,0,-9.24)
+ let d=w.place.d,sets=[],wall=makeGroup(root,0,0,-9.24)
  let back=bank(ctx,root,4,{bridge:-22.9,span:21.4,margin:14.12})
  for(let i=0;i<2;i++){
  let deck=d.deck[i],sign=i?1:-1,c=twin[i],dark=dyes[i]
  board(b,{...deck,y:1.633})
  for(let j=0;j<3;j++){
  let o=d.pads[i][j],{x,y,z}=o
- let text=letter(root,x,y+.923,z-1.829,1.327,1.327,i)
- text.change(['宫','商','角'][j]);text.plate.rotation.x=-.471;notes.push(text)
  b.pillar(x,1.015,z,1.36,1.42,1.554,dark,32,4)
  b.pillar(x,1.779,z,1.433,1.426,.164,0x452521,36,1)
  for(let dy of [.465,1.671])b.ring(x,dy,z,1.407,.047,C.brass,3)
@@ -101,17 +100,11 @@ export function drumsArt(ctx,root,w){
  return {eye:[x,10.04,13.203],look:[x,1.98,.706],fov:56.95}
  },shot:f=>({eye:[-14.46+14*f,8.836+4.3*f,11.71+4.312*f],look:[-2.3,3.215,-2.713],fov:64.397}),
  animate(t){
- for(let [k,v]of notes.entries()){
- let i=Math.floor(k/3),j=k%3
- v.plate.visible=d.echo.on
- if(d.echo.on)v.change(['宫','商','角'][j],d.echo.heard[i]&&j===d.echo.prev[i]||d.hint.on&&w.place.e.target(i)===j)
- }
- back(t);shutter.position.y=ease(d.open/1.518)*11.024
+ back(t);rain(t,0,8,-3.74);shutter.position.y=ease(d.open/1.518)*11.024
  for(let k=0;k<3;k++){bells[k].visible=k<d.round;bells[k].rotation.y=t*1.47}
  for(let i=0;i<2;i++){
  let {mark,flash,arch,wings,inward}=sets[i],o=d.playing?d.dot[i]:d.pads[i][1]
- if(d.echo.on)o=d.echo.over[i]||d.pads[i][1]
- let f=d.playing?d.metre:1,blink=d.flash[i],active=d.echo.on?!d.echo.heard[i]:!d.hit[i]&&!d.complete
+ let f=d.playing?d.metre:1,blink=d.flash[i],active=!d.hit[i]&&!d.complete
  if(blink>.985){
  let n=d.done-d.hit.every(Boolean)
  flash.position.set(mark.position.x,1.922,2.92)

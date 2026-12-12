@@ -152,7 +152,7 @@ export function swingArt(ctx,root,w){
  for(let i=0;i<2;i++){
  let {r,pads}=get(d.n,i),s=d.tether[i],{ring,launch,landing}=tracks[i]
  if(!r||d.at[i]!==d.n){ring.visible=launch.visible=landing.visible=false;continue}
- let m=d.hint.on||d.raised[i]||d.n<2?r.answer:d.near[i]
+ let m=r.answer
  ring.visible=!!m&&!ready()
  if(m){ring.position.set(m.x,m.y+.017,m.z);ring.rotation.y=t*.577}
  launch.visible=ready()&&!s

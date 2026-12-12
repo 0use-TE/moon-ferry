@@ -1,8 +1,37 @@
 import * as T from 'three'
 import {noiseMap,studioMat,glowTexture,TAU,rv} from './craft.js'
 const {sin,cos,min,max,PI}=Math
+// The light sources change with each part of the journey. A shared sky
+// uniform keeps the reflection, atmospheric perspective and backdrop in sync.
+//                 fog        edge        ambient    horizon    haze        density   water tint (linear)
+const weather={
+ words:         [0x50558a,0xfab8ff,0xd4ceff,0x8567b0,.27,.023,[1.9,.74,1.26]],
+ swing:         [0x3a6586,0x92e1dc,0xbbdeee,0x699bc6,.23,.019,[1,1.17,1.13]],
+ dragon:        [0x994959,0xff9577,0xffded0,0xf98564,.48,.024,[3.41,.61,.77]],
+ 1:             [0x1e686b,0x68efcf,0xcdffef,0x3c9da5,.36,.023,[.41,1.45,.83]],
+ lily:          [0x2a6570,0x9cf2e8,0xd4ecff,0x3a9e8b,.26,.033,[.46,1.35,1.24]],
+ deep:          [0x10547a,0x5eefff,0xa4eaff,0x063a62,1,.038,[.24,.82,1.65]],
+ 3:             [0x91505e,0xffbd86,0xffded4,0xb74459,.34,.023,[2.66,.61,.89]],
+ festival:      [0x56296a,0xff927b,0xffd1e0,0xab437e,.26,.017,[2.71,.38,1.13]],
+ 4:             [0x455982,0x80beff,0xd5e6ff,0x587db4,.42,.032,[1,.81,1.66]],
+ roofs:         [0x555d8f,0xa5dfff,0xf5ebff,0x7c81b6,.45,.027,[1.22,.76,1.41]],
+ 5:             [0x786052,0xffca79,0xffe8cd,0xd89661,.35,.025,[2.86,.97,.54]],
+ loom:          [0x8a5550,0xffb67c,0xffecd4,0xc26658,.4,.027,[2.82,.78,.8]],
+ tower:         [0x843d32,0xff9355,0xffe8cd,0xa7633c,.61,.034,[4.63,.58,.24]],
+ 6:             [0x196148,0x7fffb6,0xccffbd,0x218061,.38,.024,[.36,1.3,.59]],
+ 7:             [0x574988,0xbaacff,0xdecffe,0x825497,.38,.021,[2.42,.52,1.78]],
+ prism:         [0x4c719b,0x9be9ff,0xe2eeff,0x50a6ea,.48,.023,[1.36,1.21,2.62]],
+ glacier:       [0x7daad3,0x89eeff,0xdef5ff,0x81d9ff,.52,.021,[1.1,1.4,2]],
+ 8:             [0x9b86ac,0xffcaa6,0xffe6cb,0xffc18a,.19,.017],
+ kite:          [0xce8d87,0xffbb8c,0xffefc7,0xffc676,.31,.014],
+ 9:             [0x827cb5,0xadb7ff,0xece5ff,0x8399df,.12,.014],
+ whale:         [0x4760aa,0x98edff,0xb7d7ff,0x5678c9,.38,.016],
+ 10:            [0x284878,0xffc565,0xffeddb,0x3c4493,.17,.017,[.56,.81,1.48]],
+ voyage:        [0x536996,0xffde94,0xf3e9ff,0xc699a9,.26,.022,[.95,1.21,1.33]]
+}
 const skyCommon=`
 uniform sampler2D vista;
+uniform vec4 horizonShade;
 uniform float time;
 float starNoise(vec2 q) {
  vec3 w=fract(q.xyx*vec3(.1031,.1030,.0973));w+=dot(w,w.yzx+33.33);
@@ -30,12 +59,13 @@ vec3 distant(vec3 d){
  float dotScale=starNoise(floor(a));
  float spark=(1.-smoothstep(.025,.124,length(fract(a)-.5)))*smoothstep(.972,.998,dotScale);
  sky+=spark*(.57+.31*sin(time*1.9+dotScale*3621.))*vec3(1.,.83,.54)*smoothstep(.2,.38,lat);
- return sky;
+ return mix(sky,horizonShade.rgb*(.14+.86*exp(-abs(lat)*5.)),horizonShade.a);
 }
 `
 export function river(scene,tex,clouds){
  let noise=noiseMap()
- const tick={value:0},skyTex={value:tex},skyParams={vista:skyTex,time:tick,menu:{value:0},clouds:{value:clouds},altitude:{value:0}}
+ const horizonShade={value:new T.Vector4()},tintWater={value:rv(1,1,1)}
+ const tick={value:0},skyTex={value:tex},skyParams={horizonShade,vista:skyTex,time:tick,menu:{value:0},clouds:{value:clouds},altitude:{value:0}}
  let sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  depthTest:true,depthWrite:false,uniforms:skyParams,
  vertexShader:`varying vec3 ray;varying vec2 st;void main(){
@@ -60,6 +90,7 @@ export function river(scene,tex,clouds){
  high=mix(high,vec3(.197,.233,.547),cloudsLow*.817);
  vec3 alt=texture2D(clouds,vec2(.178+.126*sin(lon),clamp(v,.003,.986))).rgb*.886;
  high=mix(high,alt,smoothstep(2.64,3.111,abs(lon)));
+ high=mix(high,horizonShade.rgb*(.36+.84*exp(-abs(lat)*3.)),horizonShade.a);
  c=mix(c,high,altitude);
  }
  if(menu>.01){vec2 uv=(st-.5)*.944+vec2(.5,.5)+vec2(.003*sin(time*.14),.003*cos(time*.21));
@@ -74,13 +105,13 @@ export function river(scene,tex,clouds){
  scene.fog=fog
  let plane=new T.PlaneGeometry(300,300)
  plane.rotateX(-PI*.5)
- let uniforms={time:tick,vista:skyTex,waves:{value:noise},reflection:{value:null},projRef:{value:new T.Matrix4()},low:{value:0},
+ let uniforms={horizonShade,tintWater,time:tick,vista:skyTex,waves:{value:noise},reflection:{value:null},projRef:{value:new T.Matrix4()},low:{value:0},
  drift:{value:0},ship:{value:0},boatCentre:{value:rv(0,0,0)},castPos:{value:[rv(0,-50,0),rv(0,-50,0)]}}
  let water=new T.Mesh(plane,new T.ShaderMaterial({
  uniforms,vertexShader:`uniform mat4 projRef;varying vec3 pos;varying vec4 reflectionPoint;
  void main(){pos=position;reflectionPoint=projRef*vec4(pos,1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);}`,
  fragmentShader:skyCommon+`
- uniform sampler2D reflection,waves;uniform vec3 castPos[2];uniform float drift,ship,low;uniform vec3 boatCentre;
+ uniform vec3 tintWater;uniform sampler2D reflection,waves;uniform vec3 castPos[2];uniform float drift,ship,low;uniform vec3 boatCentre;
  varying vec4 reflectionPoint;varying vec3 pos;
  vec3 rip(vec2 p,float f){return texture2D(waves,p*f).xyz-.5;}
  float gauss(float x){return exp(-x*x);}
@@ -113,7 +144,7 @@ export function river(scene,tex,clouds){
  vec3 body=mix(vec3(.003,.027,.063),vec3(.004,.114,.151),.51+.65*a.z+.26*b.y+.13*c.x);
  float strand=smoothstep(.296,.482,b.z*.67+c.y*.29+a.x*.275);
  float foam=max(0.,strand)*smoothstep(.008,.17,v);
- vec3 col=mix(body,ref,clamp(fres+.096,0.,.974));
+ vec3 col=mix(body*tintWater,ref,clamp(fres+.096,0.,.974));
  col+=vec3(.115,.418,.43)*foam*(.48+.25*a.y);
  col+=vec3(.173,.599,.626)*wake;
  float spec=dot(D,normalize(vec3(.056,.214,-1.)));
@@ -141,7 +172,7 @@ export function river(scene,tex,clouds){
  // its own saved VP matrix so camera translation never moves the riverbank.
  function reflect(renderer,view,w,h,res,slot=0,shared=false,stage=0){
  uniforms.low.value=res>0?0:1
- if(res<=0||skyParams.menu.value>.85||skyParams.altitude.value>.8)return
+ if(!water.visible||res<=0||skyParams.menu.value>.85||skyParams.altitude.value>.8)return
  let r=min(res,768/h)
  let data=pool[slot],{rt}=data
  let W=max(2,Math.floor(w*r)),H=max(2,Math.floor(h*r))
@@ -179,15 +210,20 @@ export function river(scene,tex,clouds){
  scene.add(main,main.target,rim,fill,edge)
  return {water,boatCentre:uniforms.boatCentre,sky,reflect,mat,farMat,noise,fabric:studioMat(noise),soft:glowTexture(),contact:glowTexture(true),tick,
  ripple(x,z){uniforms.castPos.value[(drop++)%2].set(x,tick.value,z)},
- time(t,title=0,flow=0,ship=0,place=0){
+ time(t,title=0,flow=0,ship=0,place=0,room=null){
  seq++;mat.userData.sun.value=title;tick.value=t;skyParams.menu.value=title;uniforms.drift.value=flow;uniforms.ship.value=ship;uniforms.boatCentre.value.set(0,0,0);water.visible=title<.85
  main.intensity=1.17+title*.405;rim.intensity=2.39+title*.66;fill.intensity=1.087+title*.571
  edge.intensity=.86+title*.97
- let flying=place===8||place===9
+ let flying=place===8||place===9||room==='glacier'
+ const m=weather[room||place],hue=new T.Color(m?.[3]??0x000000)
+ horizonShade.value.set(hue.r,hue.g,hue.b,m?.[4]||0)
+ tintWater.value.set(...(m?.[6]||[1,1,1]))
+ rim.color.set(m?.[1]??0x91e4ff)
+ fill.color.set(m?.[2]??0xe8f0ff)
  skyParams.altitude.value=flying?1:0
  if(flying){water.visible=false;main.intensity=1.829;rim.intensity=2.874;fill.intensity=1.664}
- fog.color.set(flying?0x998ab1:place===7?0x425170:0x336881)
- fog.density=flying?.01591:.0245-.001*title
+ fog.color.set(m?.[0]??0x336881)
+ fog.density=m?.[5]??(.0245-.001*title)
  },
  overhead(){
  fog.density*=.594;main.intensity*=1.19;fill.intensity*=1.297;rim.intensity*=1.123

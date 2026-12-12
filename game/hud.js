@@ -1,4 +1,4 @@
-import {numberOf,count,scenes} from './route'
+import {numberOf,count} from './route'
 import {Vector3} from 'three'
 import {acts,clamp,names} from './world'
 const {min,max,hypot,abs,sin,cos}=Math
@@ -26,6 +26,11 @@ export function mission(w,i,s,angle=0){
  if(w.place&&(!p.sleep||w.place.noIndicator)){
  let m=w.place.guide(i,angle)
  let keys={swap:switcher,skill:use,jump,move:mapFor(s,i)[0]}
+ if(s.touch&&s.solo){
+ let tips=w.place.keys?.(i)
+ if(tips?.[2])keys.skill=tips[2].split(' ')[0].slice(-2)
+ if(tips?.[1])keys.jump=tips[1].slice(-2)
+ }
  return {...m,y:m.y??.4,text:m.text.replace(/\{(swap|skill|jump|move)\}/g,(_,v)=>key(keys[v]))}
  }
  if(p.sleep)return go(w.stage===8?'风会把你送回上一座岛…':'水有点凉，马上回来…')
@@ -122,15 +127,16 @@ function locate(pin,target,cam,t){
  pin.pin.style.left=x*100+'%';pin.pin.style.top=yy*100+'%';pin.pin.style.transform='translate(-50%,-100%)'
 }
 export function HUD(api,s){
- let panels=$$('.panel').map(panel)
+ let panels=$$('.panel').map(panel),keysUntil=0,latest=null
  let hud=$('#hud'),act=$('#act'),steps=$('#steps'),cnt=$('#moons span'),toast=$('#toast')
  function update(w,t){
+ if(latest!==w){keysUntil=t+5.6;latest=w}
  let solo=s.solo
  let share=!!w.place?.shared?.()
  hud.classList.toggle('split',!solo)
  hud.classList.toggle('shared',share)
  set(act,acts[w.stage])
- set(steps,String(numberOf(w.stage)).padStart(2,'0')+' / '+count)
+ set(steps,String(numberOf(w.stage)).padStart(2,'0'))
  let status=w.place?.status?.()
  $('#objective').hidden=!status
  if(status){
@@ -139,7 +145,7 @@ export function HUD(api,s){
  bar.hidden=status[1]==null
  bar.firstElementChild.style.transform='scaleX('+clamp(status[1]||0)+')'
  }
- set(cnt,w.stats.gems.filter(Boolean).length+' / '+count)
+ set(cnt,w.stats.gems.filter((v,i)=>v||s.practice&&s.owned?.[i]).length+' / '+count)
  set($('#swapHero span'),'切换到'+names[1-s.active])
  $('#swapHero kbd').textContent=mapFor(s,s.active)[4]
  let board=w.place?.board?.()||''
@@ -148,16 +154,19 @@ export function HUD(api,s){
  set(help,s.touch?'提示':'提示 '+key(s.padCount?'Y':'G'))
  puzzle.hidden=!board
  if(board)set(puzzle,board)
- let line=''
- if(w.brief&&w.t>.27&&w.t<7.424&&!board){
- let story=scenes[w.stage]
- line='<b style="color:var(--'+(story.voice==='烬'?'jin':'xi')+')">'+story.voice+'</b>　'+(w.t>3.861?story.line2:story.line)
- }
- let notice=w.message?.text||line
+ let notice=w.message?.text||''
  toast.classList.toggle('active',!!notice)
  toast.classList.toggle('clearance',!!board)
  if(notice)set(toast,notice)
- $('#actTouch').textContent=s.active?'潮':'燃'
+ let touchKeys=w.place?.keys?.(s.active)
+ let short=(label,alt)=>label?label.split(' ')[0].slice(-2):alt
+ let action=touchKeys?.[2],jump=touchKeys?.[1]
+ $('#actTouch').textContent=short(action,s.active?'潮':'燃')
+ $('#jumpTouch').textContent=short(jump,'跳')
+ $('#actTouch').hidden=action===''
+ $('#jumpTouch').hidden=jump===''
+ hud.classList.toggle('quiet',w.t>6.5&&!s.touch&&t>keysUntil)
+ hud.classList.toggle('has-board',!!board)
  panels[1].el.hidden=solo
  for(let k=0;k<(solo?1:2);k++){
  let i=solo?s.active:k,a=panels[k],m=mission(w,i,s,api.views[i].yaw),map=mapFor(s,i)
@@ -165,15 +174,21 @@ export function HUD(api,s){
  let plate='<div class="medal">'+icon(i?'hare':'fox')+'</div>'+names[i]+(solo?'':'<small>P'+(i+1)+'</small>')
  set(a.badge,plate);set(a.job,icon(i?'lotus':'sun')+m.text)
  let tips=w.place?.keys?.(i)||['移动','跳跃',i?'唤潮':'点灯']
+ let schema=tips.join(',')
+ if(a.keys.dataset.set!==schema&&(!w.room||!['swing','tower','roofs'].includes(w.room)||!a.keys.dataset.set)){keysUntil=t+3.54;a.keys.dataset.set=schema}
  set(a.keys,tips.map((v,j)=>v?bind(map[j],v):'').join('')+(api.views[i].fixed?'':bind(map[3],'视角')))
  locate(a,share?{o:null}:m,api.views[i].cam,t)
  }
  }
- function guide(){
- let row=(i,spec)=>'<div class="guideRow" style="--tint:var(--'+(i?'xi':'jin')+')"><strong>'+icon(i?'hare':'fox')+names[i]+'</strong>'+bind(spec[0],'移动')+bind(spec[1],'跳跃')+bind(spec[2],i?'唤潮':'点灯')+bind(spec[3],'转镜头')+'</div>'
- let html=row(0,s.layout.legend(0))+row(1,s.layout.legend(1))
- html+='<p>拖动各自画面转视角，滚轮缩放，双击回正。按 '+key(s.layout.legend(0)[5])+' / '+key(s.layout.legend(1)[5])+' 也可回正。<br>长按跳得更高，空中可转向。落水回到最近落脚点。'+key('G')+' 看机关提示。</p>'
- html+='<p><b>单人</b>　按 '+key('Tab')+' 换角色，两套按键都能操控当前角色。<br><b>手柄</b>　左摇杆移动，右摇杆转镜头，A 跳跃，X 施法，LB 切换角色。<br>双人接一支手柄时由汐使用，接两支时按连接顺序分配。</p>'
+ function guide(w){
+ const row=i=>{
+ let spec=w?mapFor(s,i):s.layout.legend(i)
+ let tips=w?.place?.keys?.(i)||['移动','跳跃',i?'唤潮':'点灯']
+ return '<div class="guideRow" style="--tint:var(--'+(i?'xi':'jin')+')"><strong>'+icon(i?'hare':'fox')+names[i]+'</strong>'+tips.map((v,j)=>v?bind(spec[j],v):'<span></span>').join('')+(w&&api.views[i].fixed?'':bind(spec[3],'视角'))+'</div>'
+ }
+ let html=row(0)+row(1)
+ html+=w&&s.touch?'<p>左手摇杆移动　·　右侧跳跃和互动　·　⇌ 换人</p>':
+ '<p>'+key('Tab')+'单人换角色　'+key('G')+'提示　·　长按跳得更远　·　双击回正镜头<br>手柄　左摇杆移动　A 跳跃　X 互动　LB 换人　Y 提示</p>'
  set($('#guide'),html)
  }
  return {update,guide}

@@ -43,12 +43,14 @@
    <div class="wordmark"><h1>月渡</h1><span class="seal">归<br>灯</span></div>
    <div class="english"><i></i>MOON FERRY<i></i></div>
    <div class="modes">
-    <button class="choice" id="continue" hidden><svg><use href="#play"/></svg><span>继续归途</span><small></small></button>
+    <button class="choice" id="continue" hidden><svg><use href="#play"/></svg><span>继续游戏</span><small></small></button>
     <button class="choice" id="coop"><span class="pair"><svg><use href="#fox"/></svg><svg><use href="#hare"/></svg></span><span>双人同行</span><small>本地分屏</small></button>
-    <button class="choice" id="solo"><svg><use href="#swap"/></svg><span>单人启程</span><small>切换角色</small></button>
+    <button class="choice" id="solo"><svg><use href="#swap"/></svg><span>单人同行</span><small>切换角色</small></button>
+    <button class="choice" id="atlas"><svg><use href="#book"/></svg><span>选择关卡</span><small>全 11 关</small></button>
    </div>
+   <div id="offlineNotice" hidden>浏览器已限制存档，仅本次有效</div>
   </section>
-  <div class="edition"><svg><use href="#boat"/></svg>第一关<span>归 灯</span></div>
+  <div class="edition"><svg><use href="#boat"/></svg>第一章<span>归 灯</span></div>
  </div>
  <section id="gallery" class="screen" aria-label="角色图鉴" hidden>
   <button id="gohome" title="返回主菜单　Esc"><svg><use href="#arrow"/></svg>回到渡口</button>
@@ -70,10 +72,13 @@
  <div id="hud" class="screen" hidden>
   <div id="panels"><div class="panel"></div><div class="panel"></div></div>
   <div class="seam"></div>
-  <div id="chapter"><span id="act"></span><i></i><div id="steps"></div></div>
+  <div id="banner">
+   <div id="chapter"><span id="steps"></span><span id="act"></span></div>
+   <div id="objective"><div id="paceText"></div><div class="progress"><i></i></div></div>
+  </div>
   <div id="moons"><svg><use href="#moon"/></svg><span></span></div>
+  <div id="saveFlash" role="status"><svg><use href="#boat"/></svg><span></span></div>
   <button id="swapHero"><kbd>Tab</kbd><svg><use href="#swap"/></svg><span>切换角色</span></button>
-  <div id="objective"><div id="paceText"></div><div class="progress"><i></i></div></div>
   <button id="getHint" title="只提示下一步　G" hidden>提示 <kbd>G</kbd></button><div id="puzzle" hidden></div><div id="toast"></div>
  </div>
  <div id="cine" class="screen" hidden>
@@ -84,7 +89,7 @@
  </div>
  <div id="finish" class="screen" hidden>
   <div class="letter">
-   <div class="eyebrow">第一关　·　归灯</div>
+   <div class="eyebrow">第一章　·　归灯</div>
    <h2>见信如晤</h2>
    <div class="line"><i></i><svg><use href="#boat"/></svg><i></i></div>
    <p>拆开河灯，里面竟藏着两封信。<br>一封是烬的，一封是汐的。<br>信上写着同一句话。</p>
@@ -106,19 +111,47 @@
  <div class="screen" id="modal" hidden>
   <section id="guideSheet" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
    <button id="closeB" class="icon" aria-label="关闭"><svg><use href="#close"/></svg></button>
-   <div class="eyebrow">MOON FERRY</div><h2 id="dialogTitle"></h2>
+   <div class="eyebrow" id="journeyInfo"></div><h2 id="dialogTitle"></h2>
    <div id="guide"></div>
-   <section id="mapSheet">
-    <header><strong>归灯行程</strong><span id="journeyInfo"></span></header>
-    <div id="routeList"></div>
-    <footer><div><strong id="routeLabel"></strong><span id="routeHint"></span><span id="moonHint"></span></div>
-     <button id="routeMode"></button><button id="goStop">从这里出发</button></footer>
-   </section>
+   <div id="prefs">
+    <button id="routeOpen"><svg><use href="#book"/></svg>选择关卡</button>
+    <button id="cinemaToggle" aria-pressed="true">入场动画 <span>开</span></button>
+    <button id="replayB"><svg><use href="#play"/></svg>重播动画</button>
+   </div>
    <div id="quality"><span>画面</span><button data-q="auto">自动</button><button data-q="2">精细</button><button data-q="1">均衡</button><button data-q="0">流畅</button><button id="editKeys">自定义按键</button></div>
    <div class="choices">
     <button class="small" id="resume">继续</button>
-    <button class="small" id="replayB">回看序幕</button><button class="small" id="retry">重试本段</button>
+    <button class="small" id="retry">重试本段</button>
     <button class="small" id="back">回到渡口</button>
+   </div>
+  </section>
+  <section id="mapSheet" class="dialog" role="dialog" aria-modal="true" aria-labelledby="atlasTitle" hidden>
+   <header>
+    <div><h2 id="atlasTitle">选择关卡</h2><span>归 灯</span><i></i><span>自由选关独立存档</span></div>
+    <div id="routeMode"><button id="mapPair">双人分屏</button><button id="mapSolo">单人切换</button></div>
+    <button id="closeMap" class="icon" aria-label="关闭选关"><svg><use href="#close"/></svg></button>
+   </header>
+   <div class="spread">
+    <div id="postcard">
+     <div class="art"><img alt="" id="cover"><div id="routeLabel"><small></small><h2></h2></div></div>
+     <nav id="roomTabs" aria-label="本关玩法"></nav>
+     <div class="details">
+      <p id="routeHint"></p>
+      <div id="moonHint"><svg><use href="#moon"/></svg><span></span></div>
+     </div>
+     <footer><button id="goStop" class="small">开始本关</button><button id="resumeStop" class="small" hidden>继续本关</button><span id="bestTime"></span></footer>
+    </div>
+    <div id="routeList"></div>
+   </div>
+  </section>
+  <section id="clearSheet" class="dialog" role="dialog" aria-modal="true" aria-labelledby="clearName" hidden>
+   <div class="eyebrow" id="clearIndex"></div><h2 id="clearName"></h2>
+   <div id="clearResult"></div>
+   <div class="choices">
+    <button class="small" id="goNext">下一关</button>
+    <button class="small" id="revisit">再玩一次</button>
+    <button class="small" id="visitMore">选择关卡</button>
+    <button class="small" id="visitBack">回到渡口</button>
    </div>
   </section>
   <section id="keyboardSheet" class="dialog" role="dialog" aria-modal="true" aria-labelledby="bindTitle" hidden>
@@ -139,5 +172,6 @@
 <script type="text/plain" id="actors">ACTOR_BIN</script>
 <script type="text/plain" id="matte">MATTE_SRC</script>
 <script type="text/plain" id="clouds">PINNACLE_SRC</script>
+<script type="text/plain" id="postcards">POSTCARDS</script>
 <script>GAME_CODE</script>
 </body></html>

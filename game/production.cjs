@@ -17,6 +17,7 @@ require('./inspect.cjs')(async({p,ev,key,shot,errors})=>{
  await key.press('Digit5');await p.waitForTimeout(570)
  await key.press('Escape');await wait('#title')
  await p.locator('#coop').click()
+ await wait('#cine');await p.click('#skip')
  await wait('#hud');assert(await p.locator('#skip').isHidden())
  await p.waitForTimeout(504)
  assert.equal(await ev(()=>document.getElementById('act').textContent),'隔岸')

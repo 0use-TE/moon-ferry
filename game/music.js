@@ -16,7 +16,7 @@ const phrases=[
 const chords=[[45,52,57,61],[42,49,57,61],[38,45,54,57],[45,52,57,61],[45,52,59,61],[42,49,57,64],[38,45,54,59],[45,52,57,64],[38,45,54,59],[40,47,56,62],[42,49,57,64],[38,45,54,59],[45,52,57,61],[38,45,54,57],[40,47,56,62],[45,52,59,61]]
 export function score(){
  let ac=null,master,music,fx,reverb,white,muted=false,paused=false,when=0,bar=0,mode=0,notes=new Map(),buffers=new Map(),buses
- let lastStep=0
+ let room='',nextBubble=0
  const curve=(g,t,a,b,d)=>{g.setValueAtTime(a,t);g.exponentialRampToValueAtTime(b,t+d)}
  function open(){
  if(ac){
@@ -119,13 +119,53 @@ export function score(){
  }
  }
  function phrase(number,t){
- if(mode===4)return .5
- let fast=mode===6||mode===9||mode===10,breath=mode===8||mode===9||mode===7&&number%4<2||mode===2
+ if(mode===4&&!room)return .5
+ const race=room==='glacier',parade=room==='dragon',kitchen=room==='festival',roof=room==='roofs'
+ const cave=room==='deep',air=room==='whale',clock=room==='tower'
+ let fast=mode===6||mode===9&&!air||mode===10||race||parade||kitchen||roof
+ let breath=mode===8||mode===9||mode===7&&!race&&number%4<2||mode===2||cave
  let k=(number+(mode*3)%16)%16,c=chords[k],len=fast?(mode===10?.277:.297):mode===2?.334:.385,mel=phrases[k]
+ if(cave||air){
+ // A low answering voice and a very sparse upper line leave space for the
+ // pearl pickups in the cave and the little paper planes on the whale.
+ len=cave?.469:.427
+ let bass=freq(c[0])
+ hum(bass*.999,bass*1.001,t,len*8,.171,music,'sine',.447,-.38)
+ pluck(c[2]+12,t+.182,.149,music,.33,true)
+ for(let j of [0,3,5]){
+ let f=freq(c[j%4]+24)
+ hum(f,f*.996,t+j*len,1.539,.087,music,'sine',.072,sin(j)*.47)
+ }
+ if(air||number%2===0)flute(mel[0]-12,t+len,1.71,.128,.297)
+ if(air){
+ hum(bass*1.49,bass*1.98,t+2*len,1.97,.091,music,'sine',.571,-.28)
+ hum(bass*1.99,bass*1.483,t+5*len,1.46,.075,music,'sine',.239,-.247)
+ }
+ return len*8
+ }
+ if(clock){
+ for(let j=0;j<8;j++){
+ let hi=(j%2===0),f=hi?1379:988
+ hum(f,f*.78,t+j*len,.042,.051,music,'triangle',.002,hi?.46:-.46)
+ }
+ if(number%4===0)hum(330,328,t,2.41,.088,music,'sine',.01,-.36)
+ }
+ if(parade||roof||race){
+ len=parade?.243:race?.224:.282
+ for(let j of race?[0,2,4,6]:[0,3,4,7]){
+ let tm=t+j*len
+ hum(j%2?267:191,62,tm,.274,.106,music,'sine',.004,.1)
+ if(race)pluck(c[j%3]+36,tm+.037,.038,music,.338)
+ }
+ }
+ if(kitchen){
+ len=.267
+ for(let j of [1,3,6])pluck(c[j%3]+24,t+len*(j+.313),.116,music,-.39)
+ }
  if(mode===3||mode===5){
  for(let z of [0,4])hum(128+z*16,67,t+z*len,.391,.101,music,'sine',.008)
  }
- if(mode===7||mode===8){
+ if(mode===7&&!race||mode===8){
  for(let z of [0,3,5])pluck(c[(z+1)%4]+24,t+z*len+.034,.048,music,-.404)
  }
  if(fast){
@@ -155,12 +195,43 @@ export function score(){
  }
  function pump(){
  if(!ac||ac.state!=='running')return
+ if(room==='deep'&&!muted&&!paused&&ac.currentTime>nextBubble){
+ let f=286+noise()*97
+ for(let j=0;j<3;j++)hum(f*(1+j*.3),f*(1.2+j*.45),ac.currentTime+.041+j*.092,.122,.048,music,'sine',.014,noise()*.61)
+ nextBubble=ac.currentTime+1.51+.821*noise()
+ }
  if(when<ac.currentTime-.12)when=ac.currentTime+.03
  if(when<ac.currentTime+.34)when+=phrase(bar++,when)
  }
  function play(e){
  if(!ac||muted)return
  let {type,i,n}=typeof e==='string'?{type:e}:e,t=ac.currentTime+.008,pan=i===0?-.38:i===1?.38:0
+ if(room==='voyage'&&type==='splash'){
+ // A paddle stroke should not be as loud as a fall into the river.
+ wind(869,173,t,.392,.116,pan)
+ wind(2820,821,t+.058,.331,.059,pan)
+ hum(174,101,t,.192,.053,fx,'sine',.008,pan)
+ return
+ }
+ if(room==='deep'&&type==='return'){
+ if(n===1)hum(407,713,t,.165,.044,fx,'sine',.019,pan)
+ return
+ }
+ if(room==='dragon'&&type==='beacon'){
+ hum(148,53,t,.33,.249,fx,'sine',.006,pan)
+ wind(756,197,t+.027,.395,.169,pan)
+ return
+ }
+ if(room==='festival'&&type==='land'){
+ hum(323,144,t,.187,.161,fx,'sine',.004,pan)
+ hum(147,233,t+.061,.176,.094,fx,'sine',.009,pan)
+ return
+ }
+ if(room==='glacier'&&type==='land'){
+ wind(3737,609,t,.435,.139,pan)
+ hum(113,75,t,.165,.084,fx,'sine',.01,pan)
+ return
+ }
  switch(type){
  case 'wet':wind(901,145,t,.651,.17,pan);hum(282,125,t,.312,.061);break
  case 'swell':wind(342,1779,t,.97,.217);hum(91,62,t,1.44,.173);break
@@ -196,6 +267,6 @@ export function score(){
  }
  }
  function gain(){if(ac){master.gain.setTargetAtTime(muted?0:.721,ac.currentTime,.05);music.gain.setTargetAtTime(paused?.184:.563,ac.currentTime,.076)}}
- return {open,play,pump,mute(v){muted=v;gain()},pause(v){paused=v;gain()},level(k){mode=k},
+ return {open,play,pump,mute(v){muted=v;gain()},pause(v){paused=v;gain()},level(k,r=''){mode=k;room=r||'';nextBubble=0},
  get active(){return ac?.state||'silent'}}
 }

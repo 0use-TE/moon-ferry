@@ -26,13 +26,17 @@ export function input(display,state,action){
  }
  if(!keys.has(code))return
  if(code==='Tab'&&(state.modal||state.screen!=='play')){return}
- if((code==='Space'||code==='Enter')&&e.target?.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&state.screen!=='play')return
+ if((code==='Space'||code==='Enter')&&e.target?.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&state.screen!=='play'&&state.sheet!=='map')return
  e.preventDefault()
  if(e.repeat||down.has(code))return
  if(state.screen==='loading')return
  if(code==='KeyV'){action('portraits');return}
  if(code==='KeyM'){action('sound');return}
  if(code==='Escape'||code==='KeyH'){action('pause');return}
+ if(state.sheet==='map'){
+ let key={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyA:'prev',KeyD:'next',KeyX:'toggleMode',KeyQ:'subPrev',KeyE:'subNext'}[code]
+ if(key){action(key);return}
+ }
  if(state.modal||state.screen!=='play'){
  if(['KeyW','KeyS','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code))action(code==='KeyW'||code==='ArrowUp'||code==='ArrowLeft'?'prev':'next')
  if(['Enter','NumpadEnter','Space'].includes(code))action('select')
@@ -134,8 +138,10 @@ export function input(display,state,action){
  continue
  }
  if(state.screen!=='play'||state.modal){
- if(tap(12)||tap(14))action('prev')
- if(tap(13)||tap(15))action('next')
+ if(tap(12)||tap(14))action(state.sheet==='map'&&tap(12)?'up':'prev')
+ if(tap(13)||tap(15))action(state.sheet==='map'&&tap(13)?'down':'next')
+ if(state.sheet==='map'&&tap(2))action('toggleMode')
+ if(state.sheet==='map'&&(tap(4)||tap(5)))action(tap(4)?'subPrev':'subNext')
  if(tap(0))action('select')
  continue
  }

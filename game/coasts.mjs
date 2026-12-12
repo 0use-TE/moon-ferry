@@ -20,7 +20,7 @@ for(let [n,o]of courts.entries()){
  console.log('COURT',1+n,graph.size,'viable boards',total,'routes',plan(o.pos).length,'moves')
 }
 let tries=0
-for(let i=0;i<2;i++)for(let n=0;n<8;n++)for(let input of [0,N])for(let late of [0,8,17,31,38,45,900,7200]){
+for(let i=0;i<2;i++)for(let n=0;n<3;n++)for(let input of [0,N])for(let late of [0,8,17,31,38,45,900,7200]){
  let w=new Realm(0,null,()=>{},{resume:{room:'swing',n,raised:[true,true]}})
  let d=w.place.d,rig=d.rows[n][i].r,p=w.actors[i]
  p.x=rig.x;p.z=rig.launch.z
@@ -49,13 +49,13 @@ for(let id of ['lily','swing'])for(let solo of [false,true]){
  assert.equal(w.stats.falls,1);assert(recovered);assert(w.solved)
  console.log(id,solo?'solo':'coop','fall recovery OK')
 }
-let w=new Realm(1,null,()=>{},{resume:{room:'lily',n:2}})
-let d=w.place.d,p=w.actors[1],b=d.pool,a=b.rules.plan(b.pos).ways[0]
+let w=new Realm(1,null,()=>{},{resume:{room:'lily',n:0}})
+let d=w.place.d,b=d.pool,a=b.rules.plan(b.pos).ways[0],p=w.actors[a.i]
 function fire(q){
  p.x=q.x;p.z=q.z
- let k=still();k[1].fire=true;w.step(k)
+ let k=still();k[a.i].fire=true;w.step(k)
  for(let j=0;j<92;j++)w.step(still())
 }
-assert.equal(a.i,1);fire(b.cells[a.from]);assert.deepEqual(b.pos,a.next)
-fire(b.cells[b.pos[1]]);assert.deepEqual(b.pos,courts[2].pos)
+fire(b.cells[a.from]);assert.deepEqual(b.pos,a.next)
+fire(b.cells[b.pos[a.i]]);assert.deepEqual(b.pos,courts[0].pos)
 console.log('UNDO OK')

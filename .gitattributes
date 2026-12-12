@@ -4,3 +4,4 @@
 docs/index.html -text -diff
 game/template.html -text whitespace=cr-at-eol
 game/theme.css -text whitespace=cr-at-eol
+*.webp binary

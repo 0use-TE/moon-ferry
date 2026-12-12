@@ -107,7 +107,7 @@ export async function display(container){
  if(v.fixed!==fixed){v.set=false;v.yaw=0;v.fixed=fixed}
  }
  let end=mode==='end',outro=mode==='outro',cine=mode==='cine'
- let close=cine&&elapsed<3.241&&world.stage<2&&!world.place,year=world?.stage||0
+ let close=cine&&elapsed<1.449&&world.stage<2&&!world.place,year=world?.stage||0
  let launch=outro?ease((elapsed-.786)/4.231):0
  let study=mode==='gallery'
  if(study)room.step(dt)
@@ -118,9 +118,10 @@ export async function display(container){
  podium.visible=!!title&&!flying
  if(stage)stage.root.visible=!title
  if(flying)ctx.time(t,0,room.t*6,0,room.act===6||room.act>=9?6:9)
- else ctx.time(t,title,!title&&world?.flow||0,!title&&world?.stage===2?1:0,!title?world?.stage:-1)
+ else ctx.time(t,title,!title&&world?.flow||0,!title&&world?.stage===2?1:0,!title?world?.stage:-1,!title?world?.room:null)
  if(!title){
- if(share&&!cine&&(world.room==='lily'||world.stage===7||world.stage===10||world.stage===5||world.room==='sluice'))ctx.overhead()
+ if(stage&&!title&&stage.light)stage.light(ctx,t)
+ if(share&&!cine&&(world.room==='dragon'||world.room==='lily'||world.stage===7||world.stage===10||world.stage===5))ctx.overhead()
  stage.animate(t,a)
  let [j,r]=world.actors,dx=r.x-j.x,dz=r.z-j.z,dy=Math.abs(r.y-j.y)
  if(Math.abs(dx)>.37)order=dx>0?1:-1
@@ -133,7 +134,7 @@ export async function display(container){
  if(data===p.key){
  data.stageYaw=close?PI:0;data.gaze=outro?ease((elapsed-1.19)/1.872):0
  data.wave=outro?.231*sin(PI*ease((elapsed-.63)/2.72)):0;data.cast=!!(outro&&elapsed>.41&&elapsed<2.34)
- data.talking=close&&i===1-year&&elapsed>.59&&elapsed<2.984
+ data.talking=close&&i===1-year&&elapsed>.23&&elapsed<1.37
  }
  let pos=p.root.position,scale=title?1:data.modelScale||1.138
  if(flying)pos.copy(rides.position(i))
@@ -154,6 +155,7 @@ export async function display(container){
  p.root.scale.setScalar(scale);p.root.updateMatrixWorld(true)
  p.glow.position.copy(p.lantern).sub(pos).multiplyScalar(scale).add(pos)
  p.hand.sub(pos).multiplyScalar(scale).add(pos)
+ if(!title&&!acting&&stage.grip)stage.grip(i,p,t,a)
  let floor=title?{y:0}:acting?world.actors[i].floor:data.floor||under(world,pos.x,pos.y,pos.z)
  let y=floor?.y||0,alt=max(0,pos.y-y)
  p.shade.position.set(pos.x,y+.033,pos.z)
@@ -219,12 +221,30 @@ export async function display(container){
  location(views[0].cam,eye,target,41.719)
  ctx.lightAt(p.x,p.y,p.z,7)
  }else if(cine&&stage.shot){
- let {eye,look,fov}=stage.shot(ease(elapsed/6.77),elapsed)
+ let {eye,look,fov}=stage.shot(ease(elapsed/3.29),elapsed)
  location(views[0].cam,rv(...eye),rv(...look),fov)
  ctx.lightAt(...look,18)
+ }else if(cine&&world.room){
+ // Short vignettes for the optional individual scenes. The clock and
+ // controls stay frozen while the lens moves through the live set.
+ let f=ease(elapsed/3.37),[a,b]=world.actors
+ let x=(a.x+b.x)*.5,y=(a.y+b.y)*.5,z=(a.z+b.z)*.5
+ let eye,aim,angle=58
+ if(stage.view&&(!stage.usesView||stage.usesView())){
+ let shot=stage.view(0,views[0],dt,true),q=stage.view(1,views[1],dt,true)
+ eye=rv(...shot.eye).lerp(rv(...q.eye),.5)
+ aim=rv(...shot.look).lerp(rv(...q.look),.5)
+ eye.x+=5.83*(f-.42);eye.y+=2.7*(1-f);eye.z+=2.91*(1-f)
+ angle=shot.fov+3.664*(1-f)
+ }else{
+ eye=rv(x-7.84+9.51*f,y+7.78+1.87*f,z+12.61-2.898*f)
+ aim=rv(x,y+1.93,z-3.347-1.218*f)
+ }
+ location(views[0].cam,eye,aim,angle)
+ ctx.lightAt(aim.x,aim.y,aim.z,17)
  }else if(cine){
- let f=ease(elapsed/6.7),j=world.stage
- let eye=[rv(-5.4+9.73*f,8.14+1.88*f,22.1-2.36*f),rv(11.8-9.64*f,9.76+.82*f,18.57-1.718*f),rv(-12.46+7.82*f,6.29+1.156*f,7.96+4.98*f)][j]
+ let f=ease(world.stage===2?elapsed/3.34:(elapsed-1.45)/1.96),j=world.stage
+ let eye=[rv(-5.4+9.73*f,8.14+1.88*f,22.1-2.36*f),rv(11.8-9.64*f,9.76+.82*f,18.57-1.718*f),rv(-5.875+9.35*f,5.69+1.156*f,11.144+1.32*f)][j]
  let look=[rv(.21,2.11,1.513),rv(-1,3.96,4.38),rv(0,2.882,-1.55)][j]
  location(views[0].cam,eye,look,j===0?59.3:j===1?53.51:54.21)
  ctx.lightAt(0,2,4,18)
@@ -237,7 +257,7 @@ export async function display(container){
  renderer.info.reset()
  renderer.shadowMap.needsUpdate=quality>0
  pass=lens.begin(w,h,cinematic?quality:0)
- renderView(views[split||title||cine||outro?0:active].cam,0,width,split||cine||outro?0:active,!cine&&!outro)
+ renderView(views[split||title||cine||outro?0:active].cam,0,width,split||cine||outro?0:active,!cine&&!outro&&!share)
  if(split)renderView(views[1].cam,width,width,1)
  if(pass)lens.end(w,h,split,title,cine||outro,close?1:outro?1-ease((elapsed-1.44)/3.21):0)
  }

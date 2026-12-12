@@ -1,13 +1,12 @@
 import {clamp,ease,mix} from './world.js'
 import {direction,distance,msg,who} from './journey.js'
-import {hints,seek} from './riddles.js'
+import {seek} from './riddles.js'
 // Each lit set belongs to the far bank. The two ropes are independent pendulums.
 // Store pier and lamp states, never an intermediate velocity or timed release window.
 const {min,max,abs,hypot,sin,cos,PI}=Math
-const strings=[[1,1],[1,2],[3,1],[2,3],[2,1],[1,3],[3,2],[1,2]]
-const lanes=[[0,0],[1,-1],[-1,0],[0,1],[1,0],[-1,1],[1,-1],[0,0]]
-const orders=['111','211','123','312','231','132','321','213']
-const signs=['零','一','二','三']
+const strings=[[1,1],[2,1],[1,3]]
+const lanes=[[0,0],[1,-1],[-1,0]]
+
 const N=strings.length,Z=16.084,L=7.46,A=.759
 export const lampH=1.242,lead=.312
 function hook(r,theta){
@@ -16,7 +15,7 @@ function hook(r,theta){
 export function swing(w,{add,anchor,enter},save){
  w.freeGem=false
  const n=clamp(save.n||0,0,N)
- let d={n,N,raised:save.raised?.slice()||[false,false],at:save.at?.slice()||[n,n],rows:[],tether:[null,null],near:[null,null],hint:hints(),fault:[0,0]}
+ let d={n,N,raised:save.raised?.slice()||[false,false],at:save.at?.slice()||[n,n],rows:[],tether:[null,null],near:[null,null]}
  const get=(j,i)=>d.rows[j][i]
  for(let j=0;j<=N;j++){
  let row=[]
@@ -27,8 +26,7 @@ export function swing(w,{add,anchor,enter},save){
  let pads=[],r=null
  if(j<N){
  let mark=lanes[j][i],centre=z-.5*Z
- let val=strings[j][1-i],target=j<5?val:4-val
- let seq=j<2?[target]:[...(i?orders[j].slice(1)+orders[j][0]:orders[j])].map(Number)
+ let target=strings[j][1-i],seq=[target]
  let u=x+mark*2.82
  for(let k=0;k<seq.length;k++)pads.push({x:x+2.82*(k-(seq.length-1)*.5),z:z+.211,y,i,j,k,num:seq[k]})
  r={i,j,x:u,center:centre,pivot:y+.345+lampH+L*cos(A),length:L,n:strings[j][i],target,
@@ -80,7 +78,6 @@ export function swing(w,{add,anchor,enter},save){
  hook(r,r.theta+r.angular*dt)
  }
  if(d.n===N)return
- d.hint.update(k,dt)
  for(let i=0;i<2;i++){
  if(climbing(i))continue
  let r=get(d.n,i).r,s=d.tether[i]
@@ -104,16 +101,16 @@ export function swing(w,{add,anchor,enter},save){
  let r=s.r
  p.px=p.x;p.py=p.y;p.pz=p.z;s.age+=dt
  s.late=max(0,s.late-dt)
- if(k.press&&s.age>.154)s.late=.249
+ if(k.press&&s.age>.154)s.late=.395
  let t=ease(s.age/.231),a=r.theta
  p.x=mix(s.x,r.x,t);p.y=mix(s.y,r.y-lampH,t)+.359*sin(PI*t);p.z=mix(s.z,r.z+lead,t)
  p.vx=(p.x-p.px)/dt;p.vy=(p.y-p.py)/dt;p.vz=(p.z-p.pz)/dt
  p.hang=true;p.swing=a;p.angle=PI;p.airT+=dt
  let win=a>(s.miss?.191:.361)&&r.angular>-.886
  if(win&&!s.window)w.emit({type:'pearl',i,n:81-i*4})
- if(!win&&s.window){s.miss++;if(s.miss===1)w.say('再荡一次。亮圈一闪就按跳跃，松开绳子。',2.32)}
+ if(!win&&s.window){s.miss++;if(s.miss===1)w.say('下一荡自动松手',2.32)}
  s.window=win
- if(win&&s.late)release(p,s)
+ if(win&&(s.late||k.jump||s.miss>0&&a>.44))release(p,s)
  return true
  }
  function adjust(p,k,dt){
@@ -140,18 +137,12 @@ export function swing(w,{add,anchor,enter},save){
  d.near[i]=u
  if(!d.raised[i]&&u&&p.request){
  p.request=0
- if(u===r.answer){
  let q=get(d.n,1-i).r
  d.raised[i]=true;w.act(i,.49)
  w.spark('link',u.x,u.y+1.11,i,{x:q.x,y:q.y+1.08,z:q.z,delay:.421},u.z)
  w.emit({type:'pearl',n:64+u.num*3,i})
  if(ready())w.emit({type:'gong'})
  remember()
- }else{
- w.emit({type:'whiff',i});d.fault[i]++
- if(d.fault[i]>=2)d.hint.prompt()
- else w.say(d.n<5?'数对岸绳上的灯笼，再选对应点数。':'把铜盘上的点和对方的灯凑成四。',2.08)
- }
  }
  if(!s&&ready()&&!p.sleep&&p.jumping&&p.airT<.688&&abs(p.x-r.x)<1.618&&p.z-r.z<3.667&&p.z>r.z-.93&&p.y>o.y-.06){
  start(p,r)
@@ -165,8 +156,8 @@ export function swing(w,{add,anchor,enter},save){
  }
  }
  if(d.at.every((j,i)=>j>d.n&&w.actors[i].floor===get(d.n+1,i).o)){
- d.n++;d.raised=[false,false];d.hint.clear();d.fault=[0,0]
- if(d.n===5)w.say('换个规矩！把自己的点数和搭档的灯凑成四。',2.81)
+ d.n++;d.raised=[false,false]
+
  if(d.n<N)remember()
  }
  }
@@ -176,27 +167,19 @@ export function swing(w,{add,anchor,enter},save){
  let {r,o,pads}=get(d.n,i),p=w.actors[i],s=d.tether[i],u=d.near[i],other=1-i
  if(s){
  let next={...get(d.n+1,i).o,x:r.x}
- if(s.released)return msg('空中可以左右调整落点')
+ if(s.released)return msg('左右微调落点')
  if(s.window)return msg('现在按 {jump}！松手跳上码头',next,'跳！',.912)
- return msg(s.age<1.561?'松开跳跃键，荡高时再按一次':'等荡向前方，光圈亮了再跳',next,'落脚点',.307)
+ return msg(s.age<1.561?'长按 {jump} 荡过去':'等荡向前方，光圈亮了再跳',next,'落脚点',.307)
  }
  if(!d.raised[i]){
  let m=r.answer
- if(pads.length===1)return u?msg('按 {skill} 点亮搭档的吊灯'):msg('走到铜盘上，按 {skill} 为搭档点灯',m,'点灯')
- if(d.hint.on)return msg('走到'+signs[m.num]+'点铜盘，按 {skill} 点灯',m,signs[m.num]+'点')
- if(u)return msg('按 {skill} 选'+signs[u.num]+'点铜盘　长按看提示')
- return msg('走到铜盘上，按 {skill} 选点数')
+ return u?msg('按 {skill} 点亮搭档的吊灯'):msg('站上铜盘，按 {skill} 点灯',m,'点灯')
  }
  if(!ready())return who(w,other,'让搭档为你点灯')
- return abs(p.x-r.x)<1.54&&p.z<o.z+.631?msg('按 {jump} 跳起抓绳，随后松开',r,'抓绳',.787):
+ return abs(p.x-r.x)<1.54&&p.z<o.z+.631?msg('长按 {jump} 荡绳',r,'抓绳',.787):
  msg('向'+direction(p,r.launch,yaw)+'走到光圈，再跳起抓绳',r.launch,'起跳',.321)
  }
- function board(){
- if(d.n===N||ready()||d.n<2)return ''
- let z=i=>'● '.repeat(strings[d.n][i]).trim()
- return '<em>烬的灯　'+z(0)+'</em>　'+(d.n<5?'铜盘点数 ＝ 对岸灯数':'铜盘点数 ＋ 对岸灯数 ＝ 4')+'　<i>汐的灯　'+z(1)+'</i>'
- }
- return {d,get,ready,drive,before,adjust,after,guide,board,keys:i=>['移动',d.tether[i]?'松手':'抓绳','点灯'],
+ return {d,get,ready,drive,before,adjust,after,guide,keys:i=>['移动',d.tether[i]?'松手':'抓绳','点灯'],
  camera:{pitch:.467,radius:9.373,ahead:1.483,fov:58.829,air:true},
- status:()=>['悬灯渡　'+d.n+' / '+N+'　·　'+(d.n===N?'两岸会合':ready()?'看准亮圈再跳':d.n<2?'互相点灯':'替搭档选铜盘'),(d.at[0]+d.at[1])/(2*N)]}
+ status:()=>['悬灯渡　'+d.n+' / '+N+'　·　'+(d.n===N?'两岸会合':ready()?'看准亮圈再跳':'互相点灯'),(d.at[0]+d.at[1])/(2*N)]}
 }

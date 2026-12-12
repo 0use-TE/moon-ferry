@@ -191,7 +191,7 @@ export function lilyArt(ctx,root,w){
  foot.position.set(mix(p.px,p.x,a),o.y,mix(p.pz,p.z,a))
  foot.rotation.y=t*.531
  foot.scale.setScalar(w.solo&&i!==w.active?.717:1)
- let {piece,marker,arrow}=guide[i],c=cells[pos[i]],g=d.anim[i],m=d.over[i],clue=d.clue?.i===i?d.clue:null
+ let {piece,marker,arrow}=guide[i],c=cells[pos[i]],g=d.anim[i],m=d.over[i],clue=d.clues[i]
  let l=g?ease(g.u):1
  piece.position.set(g?mix(g.src.x,c.x,l):c.x,o.y+.167+.046*sin(2.551*t+i)+.362*sin(PI*l),g?mix(g.src.z,c.z,l):c.z)
  piece.rotation.y=t*.276+l*TAU

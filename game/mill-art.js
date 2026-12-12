@@ -77,7 +77,7 @@ export function millArt(ctx,root,w){
  let d=w.place.d,bat=building(ctx,root),{b,g,pack}=bat
  let bg=bank(ctx,root,5,{span:20.98,margin:14.539,end:-44.879,rows:7,bridge:-40.5}),R=rng(4324)
  let anim=d.baskets.map(o=>makeWheel(w,ctx,root,o))
- for(let j=0;j<4;j++){
+ for(let j=0;j<d.banks.length;j++){
  let o=d.banks[j]
  board(b,o,j%2?0x9b6139:0xa55d34)
  for(let i=0;i<2;i++){
@@ -100,7 +100,7 @@ export function millArt(ctx,root,w){
  if(j%2===i)pavilion(b,g,a*11.867,1.612,o.z,3.11,2,R,true)
  else pine(b,a*11.827,1.236,o.z,5.741,a,R,true,true)
  }
- if(j===3)lampLine(b,g,[-8.136,8.23,o.z-3.19],[8.136,8.23,o.z-3.19],1.547,10,.234)
+ if(j===d.banks.length-1)lampLine(b,g,[-8.136,8.23,o.z-3.19],[8.136,8.23,o.z-3.19],1.547,10,.234)
  pack()
  }
  let marks=[focusRing(ctx,root,0,1.54),focusRing(ctx,root,1,1.54)]
@@ -111,7 +111,7 @@ export function millArt(ctx,root,w){
  anim.forEach(fn=>fn(t,a,d))
  for(let i=0;i<2;i++){
  let mark=marks[i],o=d.started?d.brake:d.lever
- mark.visible=!d.cogs.on&&d.phase<6&&o.i===i&&!d.unlocked&&(d.started||!d.ready)
+ mark.visible=!d.cogs.on&&d.phase<d.baskets.length&&o.i===i&&!d.unlocked&&(d.started||!d.ready)
  if(mark.visible){mark.position.set(o.x,o.y+.081,o.z);mark.rotation.y=t*.771}
  }
  }}

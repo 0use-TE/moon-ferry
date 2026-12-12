@@ -1,3 +1,11 @@
+import {whale} from './whale.js'
+import {kite} from './kite.js'
+import {glacier} from './glacier.js'
+import {tower} from './tower.js'
+import {roofs} from './roofs.js'
+import {festival} from './festival.js'
+import {deep} from './deep.js'
+import {dragon} from './dragon.js'
 import {prism} from './prism.js'
 // Logic is independent of the renderer. Every stop shares the fixed step, checkpoints and input.
 import {loom} from './loom.js'
@@ -5,7 +13,6 @@ import {lily} from './lily.js'
 import {swing} from './swing.js'
 import {voyage} from './voyage.js'
 import {words} from './words.js'
-import {sluice} from './sluice.js'
 import {market} from './market.js'
 import {drums} from './drums.js'
 import {mill} from './mill.js'
@@ -14,7 +21,7 @@ import {mirrors} from './mirrors.js'
 import {wind} from './wind.js'
 import {cloud} from './cloud.js'
 import {guardian} from './guardian.js'
-const stops={prism,loom,lily,swing,voyage,words,sluice,3:market,4:drums,5:mill,6:stream,7:mirrors,8:wind,9:cloud,10:guardian}
+const stops={whale,kite,glacier,tower,roofs,festival,deep,dragon,prism,loom,lily,swing,voyage,words,3:market,4:drums,5:mill,6:stream,7:mirrors,8:wind,9:cloud,10:guardian}
 export function visit(w,add,player,state){
  const anchor=(o,i,x=o.x,z=o.z)=>player(i,o,x,z)
  const enter=(a,b)=>{w.actors=[a,b]}

@@ -1,45 +1,52 @@
-import {testStop} from './tour.mjs'
 import assert from 'node:assert/strict'
-import {Realm,still} from './world.js'
-import {readDials,dialValue} from './gear.js'
-import {tanks,pour,solveWater} from './sluice.js'
-import {charts,trail} from './constellations.js'
-import {boardFor} from './maze.js'
-import {windSolution} from './slatPath.js'
-import {pinPlans} from './windlock.js'
+import {testStop} from './tour.mjs'
+import {roomStage,paths,nextRoom,firstRoom} from './adventure.js'
+import {readRecord} from './journal.js'
+import {newRun,journey} from './route.js'
+import {readDials} from './gear.js'
+
+assert.equal(journey.length,11)
+for(let id of journey){
+ const rooms=paths[id]
+ assert.equal(rooms[0],firstRoom(id)?.room??null)
+ for(let i=0;i<rooms.length;i++){
+ let expect=i+1===rooms.length?null:(rooms[i+1]??{end:true})
+ assert.deepEqual(nextRoom(id,rooms[i]),expect)
+ }
+ let stats=newRun();stats.gems[id]=true;stats.time=365
+ let a=readRecord({stats,id,resume:{n:25,maze:{}}})
+ assert(a.stats.gems[id]);assert.equal(a.stats.time,365)
+ assert.deepEqual(a.resume,firstRoom(id))
+}
+const old=(id,resume)=>readRecord({stats:newRun(),id,resume})
+assert.deepEqual(old(1,{room:'sluice'}).resume,{room:'lily'})
+assert.deepEqual(old(7,{room:'prism',n:6}).resume,{room:'prism'})
+assert.deepEqual(old(2,{room:'voyage',reach:2}).resume,{room:'voyage'})
+assert.deepEqual(old(2,{end:true,gate:2}).resume,{end:true,gate:2})
+assert.equal(old(0,{room:'unknown'}),null)
+assert.equal(old(4,{room:'deep'}),null)
 let reps=0
-for(let solo of [false,true])for(let name of ['words','swing','sluice','lily','loom','prism','voyage0','voyage1','voyage2']){
- let id=name.replace(/[012]$/,''),reach=+name.at(-1)||0
+for(let solo of [false,true])for(let id of Object.keys(roomStage)){
  let keys=new Set(),r=0
- let run=testStop(id,solo,{quiet:true,resume:{room:id,reach},controller:(w,t,k)=>{
+ let run=testStop(id,solo,{quiet:true,controller(w,t,k){
  if(w.version!==r){
  r=w.version
  if(w.resume)keys.add(JSON.stringify(w.resume))
  }
  return k
  }})
- assert(run.w.solved,name)
+ assert(run.w.solved,id)
+ assert(keys.size>0,id+' no saved state')
  for(let data of keys){
- let v=testStop(id,solo,{quiet:true,resume:JSON.parse(data),max:171})
- if(!v.w.solved)console.log(name,data,v.w.place.status(),v.w.actors.map(p=>[p.floor?.id,p.x,p.z]))
- assert(v.w.solved)
+ let resume=JSON.parse(data)
+ let slot=readRecord({stats:newRun(),schema:3,solo,id:roomStage[id],resume})
+ assert.deepEqual(slot.resume,resume)
+ let v=testStop(id,solo,{quiet:true,resume:slot.resume,max:183})
+ if(!v.w.solved)console.log(id,data,v.w.place.status(),v.w.actors.map(p=>[p.floor?.id,p.x,p.z]))
+ assert(v.w.solved,id)
  reps++
  }
- console.log('ROOM',name,solo?'solo':'coop',keys.size)
-}
-for(let v of tanks){
- let seeds=[[v.cap[0],0,0]],seen=new Set([seeds[0].join()])
- for(let s of seeds){
- for(let i=0;i<3;i++)for(let j=0;j<3;j++){
- let q=pour(s,v.cap,i,j)
- if(seen.has(q.join()))continue
- seeds.push(q);seen.add(q.join())
- }
- let p=solveWater(s,v),i=s
- for(let [a,b]of p)i=pour(i,v.cap,a,b)
- assert.equal(i.join(),v.goal.join())
- }
- console.log('JUG',v.cap,seeds.length,'states')
+ console.log('ROOM',id,solo?'solo':'coop',keys.size)
 }
 let set=new Set()
 for(let n=0;n<4096;n++){
@@ -47,29 +54,4 @@ for(let n=0;n<4096;n++){
  set.add(readDials(vector).join(''))
 }
 assert.equal(set.size,4096)
-console.log('GEARS',set.size,'states uniquely solvable')
-for(let i=0;i<3;i++){
- let m=boardFor(i),q=[m.start],seen=new Set(q)
- for(let from of q){
- assert(m.path(from).length)
- for(let o of m.speeds.get(from))if(o&&!seen.has(o.p)){q.push(o.p);seen.add(o.p)}
- }
- console.log('MAZE',i+1,seen.size,'stopping points, no traps')
-}
-for(let chart of charts){
- let start=chart.start,list=trail(chart,chart.start,[])
- assert(list.length===chart.edges.length+1)
- let passed=[]
- for(let j=1;j<list.length;j++){
- let ix=chart.edges.findIndex(a=>a.includes(list[j-1])&&a.includes(list[j]))
- assert(ix>=0&&!passed.includes(ix))
- passed.push(ix)
- }
- console.log('SKY',chart.label,passed.length,'edges')
-}
-for(let o of pinPlans){
- let v=windSolution(o,o.initial)
- assert(v?.length)
- console.log('WIND',o.blocks.length,'blocks, solution in',v.length,'tiles')
-}
-console.log(reps,'resumes passed')
+console.log(reps,'room resumes and v2 migration passed')

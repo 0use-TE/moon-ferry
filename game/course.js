@@ -67,6 +67,49 @@ export function canal(ctx,root,d,curve){
  if(j%2===0)g.at(0,.15,Z,1.517,0xff991a,.346)
  }
  pack(group,true)
+ // A passing tile chooses its local scenery by river mile. The canopy
+ // doesn't switch in sight when a new part of the race starts.
+ const grove=makeGroup(group),cliff=makeGroup(group),festival=makeGroup(group)
+ for(let a of [-1,1]){
+ for(let j=0;j<13;j++){
+ let x=a*r(11.52,14.414),z=r(-10,10),h=r(7.4,15.7),X=x-a*r(1.367,6.942)
+ for(let k=0;k<8;k++){
+ let f=k/8,y=f*h,at=(u)=>[x+(X-x)*u*u,.66+h*u,z]
+ b.rod(at(f),at(f+.129),.132,k%2?0x265b45:0x337059,.132,6)
+ b.rod(at(f),at(f+.019),.152,0x7eb662,.154,6)
+ if(k<4)continue
+ let p=at(f)
+ for(let u=0;u<4;u++){
+ let tail=[p[0]-a*r(1.17,2.83),p[1]+r(-1.53,.818),p[2]+r(-1.314,1.326)]
+ b.facet(p,[p[0]-.826*a,p[1]+.191,p[2]+.344],tail,u%2?0x388e6c:0x55a35b)
+ }
+ }
+ }
+ for(let j=0;j<25;j++){
+ let x=a*r(.391,12.74),y=r(.521,8.147),z=r(-9,9)
+ b.orb(x,y,z,.038,.071,.04,0xc6ff61,5,8.726)
+ g.at(x,y,z,r(.387,1.041),0x9cff69,.665)
+ }
+ pack(grove,true)
+ let shade=k%2?0x224553:0x293956
+ for(let j=0;j<8;j++){
+ let H=r(8.379,14.881),z=-9.214+j*2.663
+ b.orb(a*r(14.721,16.956),4.952,z,r(4.114,5.282),H,4.194,shade,6)
+ b.pillar(a*11.091,1.167,z,.927,.141,r(3.45,7.314),j%2?0x227dae:0x32c9ab,6,5.91,[.171,0,a*.153])
+ g.at(a*10.993,1.719,z,4.199,0x4db5ff,.484)
+ }
+ if(k%2===0)b.rod([a*13,8.528,0],[0,14.16,0],4.23,shade,2.95,7)
+ pack(cliff,true)
+ for(let j=0;j<6;j++)lantern(b,g,a*10.673,2.341,-8.913+3.57*j,.567,true)
+ pack(festival,true)
+ }
+ lampLine(b,g,[-13.03,10.378,0],[13.03,10.378,0],2.144,17,.408)
+ for(let j=0;j<11;j++)paper(b,g,r(-11,11),r(9.11,22.182),r(-11,11),r(.261,.788),true,r)
+ pack(festival,true)
+ return (t,s)=>{
+ let pos=s+(d.sectionOrigin||0)
+ grove.visible=pos<166;cliff.visible=pos>=166&&pos<363;festival.visible=pos>=363
+ }
  },19.41,9)
 }
 export function clouds(ctx,root,d,curve,fn){return loopCourse(ctx,root,d,curve,fn,26.71,9)}

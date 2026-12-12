@@ -82,7 +82,7 @@ export function marketArt(ctx,root,w){
  seal(b,st.x,st.y+.049,st.z,.924,gold,false,i)
  merchant(ctx,root,bat,st)
  let cost=letter(root,st.x,st.y+1.34,st.z-1.82,1.667,.775,i,1)
- cost.change(d.prices[i][n]+' 文');cost.plate.rotation.y=-side*.497;cost.plate.rotation.x=-.232
+ cost.change([['绸','蜡','竹','火'],['莲','染','纸','滤']][i][n]);cost.plate.rotation.y=-side*.497;cost.plate.rotation.x=-.232
  let mark=letter(root,post.x,post.y+.849,z-1.271,.97,.97,i)
  mark.plate.rotation.x=-.35;mark.plate.rotation.y=side*.346;mark.change(String(d.ports[n]))
  pad(b,post,i,1.178)
@@ -138,14 +138,14 @@ export function marketArt(ctx,root,w){
  bg(t);if(w.t)lead(t)
  for(let i=0;i<2;i++){
  let point=goal(i),p=w.actors[i],mark=markers[i]
- mark.visible=!!point&&!w.place.infer(i)&&d.state[i]!==2&&d.state[i]!==4
+ mark.visible=!!point&&!false&&d.state[i]!==2&&d.state[i]!==4
  if(mark.visible){mark.position.set(point.x,point.y+.089,point.z);mark.rotation.y=t*(i?.711:-.712)}
- let item=items[i];item.visible=!p.sleep&&d.phase<4&&(d.state[i]===1||d.state[i]===2||d.state[i]===3)&&!d.hand
+ let item=items[i];item.visible=!p.sleep&&!d.phase&&(d.state[i]===1||d.state[i]===2||d.state[i]===3)&&!d.hand
  item.position.set(mix(p.px,p.x,a)+(i?.64:-.64),mix(p.py,p.y,a)+1.22+.162*sin(t*4.37),mix(p.pz,p.z,a)+.382)
  item.rotation.y=t*1.681
  }
  for(let i=0;i<3;i++){
- let o=aloft[i];o.visible=d.phase>i;o.position.y=1.197+.122*sin(t*2.092);o.rotation.y=t*.733
+ let o=aloft[i];o.visible=!!d.phase;o.position.y=1.197+.122*sin(t*2.092);o.rotation.y=t*.733
  }
  }}
 }

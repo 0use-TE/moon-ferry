@@ -5,11 +5,7 @@ const {min,max,abs,sin,cos,PI}=Math
 // Two trolley positions fix the horizontal midpoint of a silk rope.
 // Each footplate feeds a number of notches to the same overhead pulley.
 // The two cranks contribute different lengths. The ring tests both axes.
-export const bands=[
- ['111','111',-2,2],['111','111',2,2],['111','111',0,4],['111','111',-1,5],
- ['123','321',1,7],['231','132',-1,8],['312','213',0,11],['213','231',1,2],
- ['123','231',0,4],['312','132',-1,9],['213','312',1,9],['321','123',0,2]
-]
+export const bands=[['111','111',-2,2],['111','111',2,2]]
 export const lift=[2,3]
 export function matches(n){
  let v=bands[n],candidates=[]
@@ -41,7 +37,7 @@ export function loom(w,{add,anchor,enter},save){
  }
  d.rows.push(row);d.centres.push({x:0,y,z})
  if(j===size)break
- let path=[[],[]],arc=j%4===3
+ let path=[[],[]],arc=j===size-1
  if(arc)for(let i=0;i<2;i++){
  let sx=sign(i)
  for(let r=1;r<=3;r++){
@@ -89,7 +85,7 @@ export function loom(w,{add,anchor,enter},save){
  if(!d.won){d.hint.update(k,dt);return}
  d.shine=max(0,d.shine-dt)
  if(arc()){
- let j=(d.n+1)/4
+ let j=1
  for(let i=0;i<2;i++)for(let q of path(i))if(q.seq){
  let v=w.t*(.606+.108*j)+q.seq*2.862+i*.859
  if(j>1)q.x=q.rest+sin(v)*(.31*j)
@@ -121,6 +117,7 @@ export function loom(w,{add,anchor,enter},save){
  function after(k,dt){
  if(!d.won){
  d.clock+=dt
+ if(d.clock>2.8&&!d.hint.on&&!d.won)d.hint.prompt(10)
  let changed=false
  for(let p of w.actors){
  let i=p.i,r=row()[i],m=r.pads[clamp(Math.round((p.x-r.o.x)/pitch)+1,0,2)]

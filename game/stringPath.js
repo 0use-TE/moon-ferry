@@ -2,12 +2,7 @@
 // across a knight's move (sqrt 5), but cannot span a 2 by 2 diagonal.
 // Vertices of the search graph are (Jin's tile, Xi's tile, collected shards).
 export const directions=[[0,-1],[1,0],[0,1],[-1,0]]
-export const bridges=[
- ['.AB.','1oo2','oJXo'],
- ['1BA2','1ooo','o.oo','oJX.'],
- ['1oAB2','12oao','o.o.o','oJXob'],
- ['.oBAo1','.bobo2','2oo*oo','ooob..','1oJX..']
-]
+export const bridges=[['.AB.','1oo2','oJXo']]
 export function routeOf(layout){
  const tiles=[],index=[],start=[],end=[]
  let mask=0,w=layout[0].length,h=layout.length

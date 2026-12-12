@@ -87,7 +87,7 @@ export function crosstown(ctx,root,w){
  return t=>{
  for(let i=0;i<2;i++){
  let q=w.place.bridge(i)
- if(!q||!q.from||!q.to||d.hand||w.place.infer(i))arrows[i]()
+ if(!q||!q.from||!q.to||d.hand)arrows[i]()
  else arrows[i](q.from,q.to,t,.069)
  }
  }

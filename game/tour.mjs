@@ -1,3 +1,4 @@
+import {roomStage} from './adventure.js'
 import {Realm,still,stepTime,clamp} from './world.js'
 import {journey,acts,newRun} from './route.js'
 import {distance,near} from './journey.js'
@@ -23,7 +24,7 @@ function market(t,w,p,i,ai){
  const place=w.place,{d,goal,ready}=place,side=i?1:-1,o=goal(i),s=d.state[i]
  if(!o||d.hand>0||s===2)return 0
  let lane=side*6.364,dz=o.z-p.z,gap=abs(dz)
- if(d.phase===4){
+ if(d.phase===1){
  if(p.floor===o)return 0
  if(abs(p.x-lane)>1.31&&p.z>o.z+.888)return reach(p,xy(lane,p.z),.169)
  if(p.z>o.z+.888)return reach(p,xy(lane,o.z),.236)
@@ -48,13 +49,6 @@ function market(t,w,p,i,ai){
 function drums(t,w,p,i,ai){
  let d=w.place.d
  if(w.solo&&i!==w.active)return 0
- if(d.echo.on){
- let e=d.echo
- if(e.heard[i])return 0
- let target=d.pads[i][w.place.e.target(i)]
- if(distance(p,target)<.739&&!e.wait&&!(ai.prior[i]&F))return F
- return reach(p,target,.32)
- }
  if(!d.playing)return d.complete||d.ready[i]?0:F
  if(d.hit[i])return 0
  let x=d.dot[i].x-p.x,m=abs(x)>.407?(x>0?R:L):0
@@ -62,7 +56,7 @@ function drums(t,w,p,i,ai){
 }
 function mill(t,w,p,i,ai){
  let d=w.place.d
- if(d.phase===6)return 0
+ if(d.phase===d.baskets.length)return 0
  if(d.cogs.on){
  let q=w.place.gear.want(i)
  if(!q||d.cogs.done)return 0
@@ -90,12 +84,7 @@ function mill(t,w,p,i,ai){
 }
 function stream(t,w,p,i,ai){
  if(w.solo&&i!==w.active)return 0
- let a=w.place.d.maze
- if(a.on){
- let dir=a.ends[0]
- if(a.pending||a.hold||a.done||!dir||(!w.solo&&i!==dir%2))return 0
- return [0,N,R,S,L][dir]
- }
+
  let d=w.place.d,r=d.ride[i],o=d.target[0][i]
  if(d.finish)return 0
  if(!d.launched)return F
@@ -111,16 +100,9 @@ function mirrors(t,w,p,i,ai){
 }
 function wind(t,w,p,i,ai){
  let {d,airGate}=w.place,n=d.at[i],from=d.rows[i][n],goal=d.rows[i][n+1],gate=d.jets[i][n]
- if(d.lock.on){
- let a=d.lock,cur=a.path?.[0]
- if(!cur||a.hold)return 0
- let [j,u]=cur,b=a.board.blocks[j]
- if(b.i!==i||ai.prior[i])return 0
- if(w.place.locks.chosen(i)!==j)return F
- return i?(u>0?S:N):(u>0?R:L)
- }
+
  if(!goal)return 0
- if(ai.gems&&i===1&&n===7&&!w.picked){
+ if(ai.gems&&i===1&&n===4&&!w.picked){
  if(distance(p,from)<.4)return J
  return reach(p,from,.123)
  }
@@ -139,13 +121,7 @@ function wind(t,w,p,i,ai){
 function cloud(t,w,p,i,ai){
  let d=w.place.d,r=d.wings[i],o=d.routes[0][i]
  if(w.solo&&i!==w.active||d.finish)return 0
- if(d.stars.on){
- let c=d.stars,p=c.cursor[i]
- if(c.done||c.ready||w.place.sky.who()!==i)return 0
- let q=c.map.points[c.trail[1]],x=q.x-p.x,y=q.y-p.y
- if(Math.hypot(x,y)<.894&&!(ai.prior[i]&F))return F
- return cmd(x-p.u*.036,-y+p.v*.036)
- }
+
  if(!d.flying)return F
  let dx=o.u-r.x-.106*r.u,dy=o.v-r.y-.108*r.v,near=hypot(dx,dy)<2.259
  let command=near?J:(abs(dx)>.361?(dx<0?L:R):0)|(abs(dy)>.372?(dy<0?S:N):0)
@@ -181,41 +157,11 @@ function words(t,w,p,i,ai){
  if(distance(m,p)<.842&&!d.move&&!d.err&&!(ai.prior[i]&F))return F
  return reach(p,m,.381)
 }
-function sluice(t,w,p,i,ai){
- let {d,answer}=w.place,j=answer(i)
- if(d.done||d.clear||j<0||d.pick[i]===j)return 0
- let q=d.pads[i][j]
- if(distance(p,q)<1.088&&!d.flash&&!(ai.prior[i]&F))return F
- return reach(p,q,.332)
-}
 function voyage(t,w,p,i,ai){
- let {d,puzzle,rower}=w.place
- if(p.sleep)return 0
- if(!d.dock){
  if(w.solo&&w.active!==i)return 0
- let j=puzzle()[0]
- if(j==null)return 0
- let k=(w.solo||i===1)?N:0,dx=d.columns[j]-d.x-d.vel*.104
- if(w.solo||!i)k|=abs(dx)>.486?(dx>0?R:L):0
- if((w.solo||rower()===i)&&abs(d.columns[j]-d.x)<1.173)k|=F
- return k
- }
- let n=d.at[i],p0=d.paths[i]
- if(n===-1){
- if(p.floor===d.vessel&&abs(p.x)>1.748)return reach(p,xy(0,p.z),.113)
- return leap(p,{id:d.base.id,x:p.x,z:d.base.z},.287,4.899)
- }
- let q=p0[n]
- if((n===d.last+1||n<d.last)&&!d.lit[i][n]){
- if(distance(p,q)<1.1&&p.floor===q.o)return F
- return reach(p,q,.373)
- }
- if(n===d.last+1)return 0
- let next=p0[n+1]
- if(!next.o.on)return 0
- let dest={x:next.x,z:next.z,id:next.o.id}
- if(p.floor!==q.o&&p.floor)return leap(p,{x:q.x,z:q.z,id:q.o.id},.126,4.721)
- return leap(p,dest,.227,4.686)
+ let {d,steer,ahead}=w.place,q=ahead()
+ let dx=steer()-d.x-d.u*.174
+ return (abs(dx)>1.18?(dx>0?R:L):0)|F|(q?.kind==='log'&&q.s-d.s<d.speed*.466?J:0)
 }
 function swing(t,w,p,i,ai){
  let {d,get,ready}=w.place,j=d.n
@@ -285,14 +231,95 @@ function prism(t,w,p,i,ai){
  if(a?.i!==i||d.travel.some(q=>q&&!q.to)||ai.prior[i]&J)return 0
  return [N,R,S,L][a.v]|J
 }
-const policies={prism,loom,lily,swing,voyage,words,sluice,3:market,4:drums,5:mill,6:stream,7:mirrors,8:wind,9:cloud,10:guardian}
+function dragon(t,w,p,i,ai){
+ if(w.solo&&i!==w.active)return 0
+ let {aim,target,d}=w.place,q=target()
+ if(!q)return F
+ return reach(p,aim(i),.42)|(q.high&&d.close&&p.floor?J:0)
+}
+function deep(t,w,p,i,ai){
+ if(w.solo&&w.active!==i||w.place.d.lit[i])return 0
+ let {target,seek,d}=w.place,q=seek(i),y=q.y-p.y-.973-p.vy*.152,x=q.x-p.x-p.vx*.101
+ let up=abs(y)>.682?(y>0?N:S):0
+ let ring=target(i)
+ let cast=d.ready[i]||d.medusas.some(o=>!o.away&&o.x>p.x&&o.x-p.x<3.78)
+ return up|(x>.273?R:0)|(cast?F:0)
+}
+function festival(t,w,p,i,ai){
+ let {d,goal}=w.place
+ if(w.solo&&i!==w.active||d.toss||d.won)return 0
+ let q=goal(),v=d.ball
+ let x=q.x-v.x-v.vx*.281,z=q.z-v.z-v.vz*.281
+ let dx=abs(x)>.644?(x>0?R:L):0,dz=abs(z)>.644?(z>0?S:N):0
+ if(!dx&&!dz){
+ if(abs(z)>abs(x))dz=z>0?S:N
+ else dx=x>0?R:L
+ }
+ let jump=d.bumps.some(o=>hypot(v.x-o.x,v.z-o.z)<2.883)&&v.hop<=0&&!(ai.prior[i]&J)
+ return (w.solo?dx|dz:i?dz:dx)|(jump?J:0)
+}
+function roofs(t,w,p,i,ai){
+ let {d}=w.place,j=d.at[i],o=d.lanes[i][j],s=d.flight[i]
+ if(!o.arc||o.gong&&d.gates[i][j]&&!d.gates[1-i][j])return 0
+ if(o.gong&&!d.gates[i][j])return F
+ if(s?.door){
+ let dx=s.door.dx-s.offset-s.du*.166
+ return abs(dx)>.27?(dx>0?R:L):0
+ }
+ return J
+}
+function tower(t,w,p,i,ai){
+ let {d,current,goal}=w.place,o=current(i),q=goal(i)
+ if(d.end[i]||d.rebound[i])return 0
+ if(o.type==='bell')return F
+ if(o.type==='windup'&&!d.plates[i])return F
+ if(o.type==='windup'&&!q.on)return 0
+ if(o.type==='spring')return J
+ if(o.type==='fold'||o.type==='windup')return reach(p,q)
+ if((o.type==='line'||o.type==='race')&&p.z>o.z-o.d*.5+1.821)return N|F
+ return leap(p,q,.22,5.031)|(o.type==='gear'||q.type==='runner'?F:0)
+}
+function glacier(t,w,p,i,ai){
+ if(w.solo&&w.active!==i)return 0
+ let {d,ahead}=w.place,r=d.race[i],q=ahead(i)
+ if(r.finish)return 0
+ let dx=0
+ if(q&&q.s-r.s<31){
+ if(q.type==='frost'||q.type==='powder')dx=(q.x<0?4:-4)-r.x
+ else if(q.type==='speed'||q.type==='ramp')dx=q.x-r.x
+ else dx=-r.x
+ }
+ let jump=q?.type==='log'&&q.s-r.s<r.speed*.423
+ let u=dx-r.rate*.166
+ return N|(abs(u)>1.271?(u>0?R:L):0)|(jump?J:0)|(r.charge>=.98||r.vy>9?F:0)
+}
+function kite(t,w,p,i,ai){
+ if(w.solo&&w.active!==i)return 0
+ let {d,guidepost}=w.place,q=guidepost(i),r=d.pilots[i]
+ if(d.phase===1){
+ let dx=(q?.dx||0)+(i?1:-1)*3.21-r.x-.14*r.u
+ return (abs(dx)>.441?(dx>0?R:L):0)|F
+ }
+ if(d.line[i]||d.post[i])return 0
+ let near=q.z-p.z> -2.744
+ let x=q.x-p.x-r.u*.124
+ return (near||d.phase===2?F:0)|(q.z-p.z<-.412?N:0)|(abs(x)>1.606&&q.z-p.z> -4.874?(x>0?R:L):0)
+}
+function whale(t,w,p,i,ai){
+ if(w.solo&&w.active!==i)return 0
+ let {d,target}=w.place,q=target(i),dx=q.x-p.x-p.vx*.082
+ if(d.mail[i]||d.released[i])return 0
+ return (abs(dx)>.541?(dx>0?R:L):0)|(abs(dx)<1.516?F|(q.high?J:0):0)
+}
+const policies={whale,kite,glacier,tower,roofs,festival,deep,dragon,prism,loom,lily,swing,voyage,words,3:market,4:drums,5:mill,6:stream,7:mirrors,8:wind,9:cloud,10:guardian}
 function one(p,i,t,w,ai){
  if(p.sleep)return 0
  return policies[w.room||w.stage](t,w,p,i,ai)
 }
 const input=(m,old)=>({x:+!!(m&R)-!!(m&L),z:+!!(m&S)-!!(m&N),jump:!!(m&J),press:!!(m&J)&&!(old&J),use:!!(m&F),fire:!!(m&F)&&!(old&F)})
 export function testStop(id,solo=false,options={}){
- let ai={gems:options.gems!==false,state:[{},{}],switchIn:0,prior:[0,0],focus:-1},w=new Realm(id==='words'||id==='swing'?0:id==='sluice'||id==='lily'?1:id==='voyage'?2:id==='loom'?5:id==='prism'?7:id,newRun(),e=>{if(options.events)options.events.push([w.t,e])},{solo,resume:options.resume||(typeof id==='string'?{room:id}:null)})
+ let ai={gems:options.gems!==false,state:[{},{}],switchIn:0,prior:[0,0],focus:-1},w=new Realm(roomStage[id]??id,newRun(),e=>{if(options.events)options.events.push([w.t,e])},{solo,resume:options.resume||(typeof id==='string'?{room:id}:null)})
+ for(let j=0;j<(options.warmup||0);j++)w.step([input(0,0),input(0,0)])
  let log=[],last='',active=0,idle=0,hits=0,changes=0
  let frame=0
  for(;frame<60*(options.max||500)&&!w.solved;frame++){

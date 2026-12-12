@@ -5,15 +5,8 @@ const {sign,abs,min,max}=Math
 const designs=[
  ['01 21 23 13','51 31 33 43'],
  ['03 43 44 34','51 11 12 22'],
- ['00 20 22 32 30 50','41 11 13 43 44 04'],
- ['10 30 32 02 03 13','40 50 54 24 21 41'],
- ['12 02 03 53 54 14','41 01 00 30 32 42'],
- ['10 20 21 41 43 53','30 50 52 22 24 14'],
- ['10 00 01 11 12 52 54 44','50 40 41 31 34 14 13 03'],
- ['00 10 12 42 44 34 33 53','30 50 51 21 23 03 04 14'],
- ['00 10 11 01 02 12 13 33 34 14','50 40 41 21 20 30 32 52 53 43']
 ]
-const slides={5:{10:0,43:44},6:{1:2,12:22,52:51,34:33},7:{10:11,3:2,42:41,53:52},8:{2:3,12:22,14:24,32:31,43:42,50:51}}
+const slides={}
 function slide(m){let a=m.other;m.other=point(m.col,m.row);Object.assign(m,a);m.displaced=!m.displaced}
 const way=(tile,m)=>tile.key===m.key
 const pitch=3.53
@@ -63,7 +56,7 @@ export function traceBeam(d){
 }
 export function mirrors(w,{add,enter,anchor},save){
  let n=save.n||0
- let d={n,...build(n),time:0,held:[0,0],hint:[0,0],done:0,lit:0,solved:false,full:designs.length,wait:[0,0],since:0}
+ let d={n,...build(n),time:0,held:[0,0],hint:[4,4],done:0,lit:0,solved:false,full:designs.length,wait:[0,0],since:0}
  if(save.tiles?.length===d.mirrors.length){
  for(let [i,m]of d.mirrors.entries()){
  let val=save.tiles[i];m.tilt=val>0?1:-1
@@ -72,7 +65,7 @@ export function mirrors(w,{add,enter,anchor},save){
  }
  let floor=[0,1].map(i=>add('jade'+i,(i?1:-1)*5.465,1.765,0,10.754,19.074,'grid'))
  enter(anchor(floor[0],0,-5.294,7.541),anchor(floor[1],1,5.294,7.541))
- w.freeGem=false;w.nextRoom="prism"
+ w.freeGem=false
  const nearest=(i,wrong=false)=>{
  let p=w.actors[i]
  return d.mirrors.filter(m=>m.holder===i&&(!wrong||m.tilt!==m.pass||m.displaced)).sort((a,b)=>distance(a,p)-distance(b,p))[0]
@@ -117,7 +110,7 @@ export function mirrors(w,{add,enter,anchor},save){
  if(d.n+1===d.full){w.finishWhen(true,dt,.961);return}
  if(d.done>=1.503){
  d.n++;Object.assign(d,build(d.n))
- d.solved=false;d.done=0;d.time=0;d.since=0;d.hint=[0,0];d.wait=[0,0]
+ d.solved=false;d.done=0;d.time=0;d.since=0;d.hint=[4,4];d.wait=[0,0]
  w.keep({n:d.n})
  w.say(['','光要经过对岸的镜子','两色的光可以交叉','转过每一个角','两侧的光路都要经过每面铜镜','有轨铜镜　·　靠近后按跳跃换位置','先观察两端，再移动铜镜','接通两岸的月盘','最后一阵　·　让所有铜镜发亮'][d.n],2.353)
  check()
@@ -130,7 +123,7 @@ export function mirrors(w,{add,enter,anchor},save){
  d.wait[i]=max(0,d.wait[i]-dt)
  if(k[i].use)d.held[i]+=dt;else d.held[i]=0
  d.hint[i]=max(0,d.hint[i]-dt)
- if(d.held[i]>.645||d.since>12.47)d.hint[i]=9.2
+ if(d.held[i]>.645||d.since>2.89)d.hint[i]=9.2
  if(p.request&&o&&near(p,o,1.636)&&d.wait[i]<=0){
  w.act(i,.417);o.tilt*=-1
  d.wait[i]=.28;d.since=0

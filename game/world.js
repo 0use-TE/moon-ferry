@@ -1,3 +1,4 @@
+import {nextRoom} from './adventure.js'
 import {restored,keepLanding} from './anchors.js'
 import {visit} from './journey.js'
 import {newRun,scenes,acts} from './route.js'
@@ -27,7 +28,7 @@ export function under(g,x,y,z){
 function player(i,home,x,z=home.z){
  return {i,x,z,y:home.y,px:x,pz:z,py:home.y,vx:0,vz:0,vy:0,angle:PI,floor:home,face:i?-1:1,land:0,cast:false,spell:0,
  teleport:true,home:{o:home,x,z},coyote:0,tap:0,request:0,sleep:0,invul:0,foot:0,brake:0,was:0,jumping:false,
- hold:0,takeoff:0,apex:false,airT:0}
+ hold:0,takeoff:0,apex:false,airT:0,retries:0,lastTry:null}
 }
 export class Realm{
  constructor(stage=0,stats=null,emit=()=>{},options={}){
@@ -35,7 +36,7 @@ export class Realm{
  this.solo=!!options.solo;this.active=0;this.resume=options.resume||null
  this.version=0;this.place=null;this.freeGem=true
  this.room=options.resume?.room||null
- this.nextRoom=stage===0&&!this.room?'words':stage===1&&!this.room?'sluice':null
+ this.nextRoom=nextRoom(stage,this.room)
  this.brief=false
  this.gem=[0,-30,0];this.stats.scores||={};this.stats.splits||={}
  this.emit=emit;this.stage=stage;this.t=0;this.ops={};this.slabs=[];this.actors=[]
@@ -157,14 +158,16 @@ export class Realm{
  fall(p){
  p.sleep=.69;p.floor=null;p.vx=0;p.vz=0;p.vy=0;p.tap=0;p.request=0;p.spell=0;p.cast=false
  this.stats.falls++
+ p.retries=p.lastTry===p.home.o?p.retries+1:1
+ p.lastTry=p.home.o
  if(this.stage===8)this.spark('return',p.x,p.y,p.i,1,p.z)
  else this.spark('splash',p.x,.075,p.i)
- if(this.stats.falls===2&&!this.place)this.say('长按跳跃可以跳得更高，松开方向键可以收步。',3.45)
+ if(p.retries===2&&!this.place)this.say('靠近边缘起跳，落地松开方向键',2.96)
  }
  respawn(p){
  let {o,x,z}=p.home;if(p.home.follow){x=o.x;z=o.z}p.z=p.pz=z;p.angle=PI
  p.x=p.px=x;p.y=p.py=o.y;p.floor=o;p.coyote=.108;p.teleport=true;p.invul=.3;p.jump=false;p.tap=0;p.request=0
- p.sleep=0;p.face=this.stage===0?(p.i?-1:1):1
+ p.sleep=0;p.airT=0;p.jumping=false;p.face=this.stage===0?(p.i?-1:1):1
  this.spark('return',x,o.y+.2,p.i)
  }
  moveActor(p,k,dt){
@@ -173,10 +176,14 @@ export class Realm{
  if(p.sleep>0){p.sleep-=dt;if(p.sleep<=0)this.respawn(p);return}
  p.invul=max(0,p.invul-dt)
  if(this.place?.prepare)this.place.prepare(p,k,dt)
- p.tap=k.press?.151:max(0,p.tap-dt)
+ p.tap=k.press?.194:max(0,p.tap-dt)
  p.request=k.fire?.29:max(0,p.request-dt)
  if(p.floor&&!p.floor.on)p.floor=null
- if(p.floor){p.y+=p.floor.dy;p.x+=p.floor.x-p.floor.px;p.z+=p.floor.z-p.floor.pz;p.coyote=.109;p.jumping=false;p.airT=0}
+ // Give the player more leeway after two misses at the same gap.
+ // A successful landing restores the normal jump on the very next gap.
+ if(p.floor&&p.retries&&p.lastTry!==p.floor)p.retries=0
+ let aid=p.retries>=2&&(this.stage<2||this.stage===8||this.room==='tower'||this.room==='loom')
+ if(p.floor){p.y+=p.floor.dy;p.x+=p.floor.x-p.floor.px;p.z+=p.floor.z-p.floor.pz;p.coyote=aid?.223:.149;p.jumping=false;p.airT=0}
  else {p.coyote=max(0,p.coyote-dt);p.airT+=dt}
  const grounded=!!p.floor
  let nx=k.x||0,nz=k.z||0,mag=hypot(nx,nz),input=mag>.05
@@ -203,7 +210,7 @@ export class Realm{
  p.takeoff=max(0,p.takeoff-dt)
  p.x+=dt*p.vx;p.z+=dt*p.vz
  this.place?.adjust?.(p,k,dt)
- let pad=.136
+ let pad=.186
  if(p.floor?.type==='boat'){
  let x=clamp(p.x,-2.421,2.421),z=clamp(p.z,-4.932,4.932)
  if(x!==p.x)p.vx=0
@@ -214,7 +221,7 @@ export class Realm{
  if(!p.floor){
  p.hold+=dt
  let g=22.85
- if(p.jumping&&p.vy>0&&!k.jump&&p.hold>.057)g=42
+ if(p.jumping&&p.vy>0&&!k.jump&&p.hold>(aid&&input?.296:.057))g=42
  else if(abs(p.vy)<1.6)g=18.45
  p.vy=max(-13.6,p.vy-g*dt)
  this.place?.air?.(p,k,dt)
@@ -225,7 +232,7 @@ export class Realm{
  let early=border(o,p.x,p.z)
  // A moving paw may catch the lip just before its centre passes the edge.
  let toward=(o.x-p.x)*p.vx+(o.z-p.z)*p.vz>1
- if(early>pad+(toward&&p.vy< -2?.122:0))continue
+ if(early>pad+(toward&&p.vy< -2?(aid&&p.jumping&&o!==p.lastTry?.554:.122):0))continue
  if(!touch||touch.y<o.y)touch=o
  }
  if(touch){

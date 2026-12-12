@@ -1,13 +1,10 @@
-import {counterpoint} from './echo.js'
 import {msg} from './journey.js'
 import {clamp} from './world.js'
 const {abs,round,floor,max,min}=Math
-const notes=[69,73,76,78,76,73,69,66,69,74,76,78,81,83,81,78,76,73,74,76,78,81,85,83,81,78,74,76,73,69,66,64,69]
+const notes=[69,73,76,78,76,73,69,74,76,73,66,69]
 export const musicLines=[
- // 9 bars, 11 bars, 13 bars. Two interlocking voices.
- ['102120201','120102021','000100010','000010010',2.808],
- ['21010201021','02120120201','01001100010','00110010100',2.382],
- ['0212021012011','2010201210211','1001101010011','0110010110101',2.097]
+ ['102101','120121','000100','000010',2.355],
+ ['201021','021201','010001','001001',2.041]
 ]
 export function drums(w,{add,anchor,enter},save){
  const pads=[[],[]],deck=[]
@@ -38,11 +35,8 @@ export function drums(w,{add,anchor,enter},save){
  if(v!==p.x)p.vx=0;p.x=v
  p.angle=Math.PI
  }
- const e=counterpoint(w,d,save,finishVerse)
- d.hint=d.echo.hint
  function before(k,dt){
  if(d.complete)return
- if(d.echo.on){e.before(k,dt);return}
  if(d.playing){
  d.timer+=dt;d.metre=clamp(d.timer/d.length)
  let beat=floor(d.timer*4/d.length)
@@ -67,11 +61,10 @@ export function drums(w,{add,anchor,enter},save){
  }
  function after(k,dt){
  for(let i=0;i<2;i++)d.flash[i]=max(0,d.flash[i]-dt*2.1)
- if(d.echo.on){e.after(k,dt);return}
  if(d.complete){d.open+=dt;w.finishWhen(true,dt,1.641);return}
  if(!d.playing){
  for(let i=0;i<2;i++)if(!d.ready[i]&&(w.actors[i].request||k[i].use||w.solo&&w.active!==i)){d.ready[i]=true;w.act(i,.271)}
- if(d.ready.every(Boolean)){d.playing=true;d.timer=0;w.emit({type:'gong'});w.say('接住落下的音符　·　第一段',1.211)}
+ if(d.ready.every(Boolean)){d.playing=true;d.timer=0;w.emit({type:'gong'});w.say('跟着音符走',1.211)}
  return
  }
  for(let i=0;i<2;i++){
@@ -86,11 +79,11 @@ export function drums(w,{add,anchor,enter},save){
  w.emit({type:'rhythm',i,n:notes[d.done]-(i?0:12)})
  }
  if(d.hit.every(Boolean)){
- let clear=d.timer<d.length+.307
+ let clear=d.timer<d.length+.59
  d.done++;d.n++
  if(clear){d.points++;d.combo++}else d.combo=0
- if(d.points>=21&&!w.picked)w.collect(2,w.actors[w.active])
- if(d.n>=musicLines[d.round][0].length){e.start();return}
+ if(d.points>=6&&!w.picked)w.collect(2,w.actors[w.active])
+ if(d.n>=musicLines[d.round][0].length){finishVerse();return}
  cue()
  }
  }
@@ -102,21 +95,20 @@ export function drums(w,{add,anchor,enter},save){
  w.emit({type:'gong'});return
  }
  w.keep({round:d.round,points:d.points,done:d.done,combo:d.combo})
- w.say(d.round===1?'第二段　·　轮唱':'尾声　·　合奏',1.28)
+ w.say(d.round===1?'加速':'尾声　·　合奏',1.28)
  w.emit({type:'gong'})
  cue()
  }
  function guide(i){
- if(d.echo.on)return e.guide(i)
  if(d.complete)return msg('水门开了！')
  if(!d.playing)return msg(d.ready[i]?'等伙伴准备好':'按 {skill} 准备合奏')
  let p=w.actors[i],dx=d.dot[i].x-p.x,q=['左鼓','中鼓','右鼓'][d.column[i]]
  if(d.hit[i])return msg('已接住，等另一声鼓响')
  let on=abs(dx)<1.58
- let urge=d.timer>d.length?'补上这一拍':q
+ let urge=d.timer>d.length?'补一拍':q
  let label=d.hop[i]?'跳':'奏'
  return msg((on?urge:'往'+(dx>0?'右':'左')+'跑到'+q)+'　'+(d.hop[i]?(d.early[i]?'已起跳':'按 {jump} 跳起'):'按住 {skill}'),d.dot[i],label,.6)
  }
- return {d,e,board:e.board,before,after,adjust,guide,noIndicator:true,keys:()=>d.echo.on?['左右','跳跃','敲鼓']:['左右','跃音','和音'],status:()=>d.echo.on?e.status():!d.playing&&!d.complete?['跟着发光的鼓面移动　·　准拍 21 次得月牙',null]:
+ return {d,before,after,adjust,guide,noIndicator:true,keys:()=>['左右','跃音','和音'],status:()=>!d.playing&&!d.complete?['跟着发光的鼓面移动　·　6 拍得月牙',null]:
  ['合奏 '+d.done+' / '+d.total+'　·　准拍 '+d.points+'　·　连击 '+d.combo,d.done/d.total]}
 }

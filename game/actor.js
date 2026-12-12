@@ -245,6 +245,15 @@ export function puppet(model){
  skull.rotation.set((fox?.017:.004)+.01*breath-.102*swish-.093*lean-.07*land-(p.gaze||0)*.427+(p.talking?.037*sin(t*8.11):0),
  restYaw+.028*cos(idle*.39)+.041*cycle*walk+.212*twist,
  level+sign*(.004*sin(idle*.62)+.007*breath+.042*skill-.016*lean)+.045*turn-.028*walk*cycle+sign*(p.talking?.048*sin(t*4.15):0),'YXZ')
+ if(p.rowing){
+ let force=p.power||0,a=p.oar||0
+ body.rotation.x+=.137+.193*force*cos(a-.34)
+ body.rotation.y+=sign*.201*force*sin(a)
+ body.rotation.z-=sign*(.071+force*.113*sin(a-.51))+p.bank*.88
+ skull.rotation.x-=force*.162*cos(a-.34)
+ skull.rotation.y-=sign*.189*force*sin(a)
+ hip.position.y-=.039+force*.051*(1+sin(a))
+ }
  let ride=p.surf||0,tilt=p.bank||0,dash=p.dash||0
  if(dash){
  body.rotation.x+=dash*.496
@@ -351,6 +360,13 @@ export function puppet(model){
  elbowBend=mix(elbowBend,.815,grip)
  splay=mix(splay,.72,grip)
  wide=mix(wide,-.082,grip)
+ }
+ if(p.rowing){
+ const force=p.power||0,a=p.oar||0,outer=fox?i===1:i===0
+ swing=(outer?.886:.984)+force*(outer?.392:.317)*cos(a+.146)
+ elbowBend=(outer?.618:.817)+force*.163*sin(a)
+ splay=outer?1.11:.132
+ wide=outer?.792:-.167
  }
  arm(i,swing,elbowBend,splay,Math.max(pose,p.wave&&i===(fox?1:0)?p.wave:0),wide)
  if(grip>.0001)lockGrip(i,grip)

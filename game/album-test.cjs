@@ -1,0 +1,76 @@
+const assert=require('node:assert/strict')
+const inspect=require('./inspect.cjs')
+const art=process.argv.includes('shots')
+inspect(async({key,p,ev,shot,advance,state})=>{
+ const {journey,acts}=await import('./route.js')
+ const {paths,roomName}=await import('./adventure.js')
+ const click=id=>p.locator('#'+id).click({timeout:4400})
+ const scenes=new Set(),intros=new Set()
+ let err=async()=>ev(()=>{
+ const rect=x=>x.getBoundingClientRect()
+ const b=rect(document.getElementById('mapSheet')),w=rect(document.getElementById('wrap'))
+ let buttons=[...document.querySelectorAll('#mapSheet button:not([hidden])')].filter(x=>x.clientHeight)
+ let bad=buttons.filter(x=>rect(x).bottom>b.bottom||x.clientWidth+1<x.scrollWidth).map(x=>x.textContent)
+ return [b.top<w.top-1||b.bottom>w.bottom+1,...bad]
+ })
+ await click('atlas')
+ await key.press('x');assert.equal(await p.getAttribute('#mapSolo','aria-pressed'),'true')
+ await key.press('x')
+ await key.press('e');await key.press('q')
+ await key.press('ArrowRight');await key.press('ArrowDown')
+ assert.equal(await p.textContent('#routeLabel h2'),acts[5])
+ await key.press('Escape');await click('atlas')
+ for(let [index,id]of journey.entries()){
+ const path=paths[id]
+ let entries=[-1,...(path.length>1?path.map((_,i)=>i):[])]
+ for(let part of entries){
+ await ev(([index,part])=>{
+ document.querySelectorAll('#routeList button')[index].click()
+ if(part>=0)document.querySelectorAll('#roomTabs button')[1+part].click()
+ },[index,part])
+ let expected=part<0?acts[id]:roomName(id,part)
+ assert.equal(await p.textContent('#routeLabel h2'),expected)
+ assert.deepEqual(await err(),[false])
+ let tag=(index+1)+(part>=0?'-'+part:'')
+ if(art&&(index===0&&part===-1||index===6&&part===2||index===2&&part===1||index===5)){
+ await p.waitForTimeout(290);await shot('select'+tag)
+ }
+ await ev(()=>document.querySelector('#goStop').click())
+ await advance(78)
+ assert.equal((await state()).mode,'cine')
+ assert.equal((await state()).world,id)
+ assert.equal(await p.textContent('#sceneTitle h2'),expected)
+ assert.equal(await ev(()=>lab.world.t),0)
+ if(art)await shot('title'+tag)
+ let room=path[Math.max(0,part)]
+ assert.equal(await ev(()=>lab.world.room),room)
+ if(part<0)intros.add(id)
+ scenes.add(id+'-'+room)
+ if(part<0||part%2)await advance(197)
+ else{await key.press('Enter');await advance(48)}
+ assert.equal((await state()).mode,'play')
+ if(art)await shot('room'+tag)
+ await key.press('Escape')
+ await ev(()=>document.getElementById('routeOpen').click())
+ assert(await p.isVisible('#mapSheet'))
+ }
+ }
+ assert.equal(intros.size,11);assert.equal(scenes.size,25)
+ await p.reload();await p.waitForFunction('!!window.lab')
+ await click('continue');await advance(51)
+ assert.equal((await state()).mode,'play')
+ assert.equal(await ev(()=>lab.s.part),1)
+ assert.equal(await ev(()=>lab.world.stage),2)
+ assert.equal(await ev(()=>lab.world.room),null)
+ await key.press('Escape');await click('routeOpen')
+ await p.locator('#routeList button').nth(0).click()
+ await p.locator('#roomTabs button').nth(2).click()
+ await click('goStop');await advance(76);await click('skip');await advance(50)
+ await ev(()=>lab.world.solved=true);await advance(70)
+ assert.equal((await state()).mode,'clear')
+ assert.equal(await p.textContent('#goNext'),'继续下一段')
+ await click('goNext');await advance(66)
+ assert.equal((await state()).mode,'play')
+ assert.equal(await ev(()=>lab.world.room),'swing')
+ console.log(intros.size+' chapters,'+scenes.size+' scenes, independent starts, automatic and skipped intros, resume, short play passed')
+},'test.html',true,art?1536:960)

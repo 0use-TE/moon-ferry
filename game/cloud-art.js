@@ -1,4 +1,3 @@
-import {planets} from './constellations-art'
 import {makeGroup,put,rv,colors as C,color,TAU,rng,halo} from './craft'
 import {building,twin,dyes,lampLine} from './scenery'
 import {lantern} from './carving'
@@ -172,7 +171,7 @@ function airstream(ctx,root,i){
  }
 }
 export function cloudArt(ctx,root,w){
- let {d}=w.place,near=makeGroup(root),world=scenery(ctx,near,d),sails=[],rings=[],jets=[],stars=planets(ctx,root,w)
+ let {d}=w.place,near=makeGroup(root),world=scenery(ctx,near,d),sails=[],rings=[],jets=[]
  for(let i=0;i<2;i++){
  sails.push(wings(ctx,root,i));jets.push(airstream(ctx,near,i))
  for(let j=0;j<3;j++)rings.push(wheel(ctx,near,i,j))
@@ -181,22 +180,12 @@ export function cloudArt(ctx,root,w){
  let pos=(i,a)=>{let p=w.actors[i];return [mix(p.px,p.x,a),mix(p.py,p.y,a),1.13]}
  return {noShade:true,span:14.73,
  view(i,v){
- if(d.stars.on)return stars.view()
  let r=d.wings[i],p=w.actors[i],s=d.flow,x=winds(s)+path(i),y=level(s),rise=r.y*.832
  return {eye:[x+.757*r.x,y+rise+2.66,9.695],
  look:[winds(s+8.104)+path(i)+r.x*.718,level(s+7.02)+r.y*.793+.183,-6.278],fov:61.623+.8*sin(2.473*w.t)+r.flash*1.86}
  },
  shot:f=>({eye:[-18.947+33.15*f,16.474+f*2.147,10.68+7.907*sin(f*PI)],look:[winds(0),level(0)+.532,-1.11-f*3.412],fov:58.737}),
  animate(t,a){
- near.visible=!d.stars.on;stars.draw(t)
- if(d.stars.on){
- for(let i=0;i<2;i++){
- let sail=sails[i]
- sail(w.actors[i],t,a,1,.414)
- sail.harness.position.y-=.577
- }
- return
- }
  world(t,a)
  for(let i=0;i<2;i++){
  let p=w.actors[i],r=d.wings[i]

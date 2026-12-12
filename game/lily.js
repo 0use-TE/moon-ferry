@@ -3,22 +3,17 @@ import {msg,direction,distance,who} from './journey.js'
 import {hints,seek} from './riddles.js'
 import {W,H,N,adjacent,rules} from './lattice.js'
 const {abs,min,max,sin,cos,PI}=Math
-export const courts=[
- {pos:[13,16],goals:[1,4],locks:[14,15]},
- {pos:[21,10],goals:[9,22],locks:[16,1,5]},
- {pos:[7,8],goals:[26,16],locks:[13,18,1,21]},
- {pos:[8,9],goals:[23,20],locks:[12,1,21,4,15]}
-]
+export const courts=[{pos:[13,16],goals:[1,4],locks:[14,15]}]
 const lengths=courts.length
 const dirs=['前','右','后','左'],petals=['金莲','青莲']
 const side=i=>i?1:-1
-const arcs=[[3.819,6.012],[5.58,3.334],[3.93,5.64],[5.211,3.677]]
+const arcs=[[3.819,6.012]]
 const step=2.616,span=31.931
 export function lily(w,{add,anchor,enter},save){
  w.freeGem=false
  let d={n:clamp(save.n||0,0,lengths-1),history:save.history?.slice()||[],set:[],at:save.at?.slice()||[0,0],
   over:[null,null],anim:[null,null],heat:[0,0],hint:hints(),mistake:0,fountains:[[],[]],boost:[0,0],target:[null,null],
-  steps:save.steps||0,won:!!save.won,pause:0,shoot:[0,0],clue:null}
+  steps:save.steps||0,won:!!save.won,pause:0,clues:[null,null]}
  for(let n=0;n<=lengths;n++){
  let x=0,z=18.887-n*span,y=1.743+n*.726
  let o=add('basin'+n,x,y,z,step*W+.476,step*H+.558,'pool')
@@ -52,7 +47,7 @@ export function lily(w,{add,anchor,enter},save){
  d.pool=d.set[d.n]
  if(resume.pos)d.pool.pos=resume.pos.slice()
  d.over=[null,null];d.anim=[null,null];d.heat=[0,0];d.mistake=0
- d.hint.clear();d.clue=null
+ d.hint.clear();d.clues=[null,null]
  }
  init(save)
  const pool=()=>d.pool
@@ -129,9 +124,10 @@ export function lily(w,{add,anchor,enter},save){
  if(distance(p,cells[pos[i]])<1.136)return {back:true,i}
  return seek(p,allowed(i),1.464)
  }
- function hintMove(){
+ function hintMove(i=null){
  if(d.won)return null
  let {rules,pos,cells}=d.pool,all=rules.plan(pos).ways
+ if(i!==null)all=all.filter(v=>v.i===i)
  if(!all.length)return
  // Prefer a nearby shortest path and stay with the active character in solo.
  return all.reduce((best,v)=>{
@@ -152,9 +148,9 @@ export function lily(w,{add,anchor,enter},save){
  }
  let turn=rules.attempt(pos,i,m.h)
  if(!turn||!rules.plan(turn.next)){
- d.mistake++;if(d.mistake>2)d.hint.prompt()
+ d.mistake++;d.hint.prompt(15)
  w.emit({type:'whiff',i})
- w.say(!turn?'这个方向被挡住了，换一边推。':'这样会被困住。换个方向或先挪另一朵莲。',2.077)
+ w.say(!turn?'这个方向被挡住了，换一边推。':'换个方向，跟着箭头推。',2.077)
  return
  }
  d.history.push(pos.slice());d.steps++;d.mistake=0
@@ -197,10 +193,13 @@ export function lily(w,{add,anchor,enter},save){
  commit(i,m)
  if(d.pause||m.back)break
  }else if(p.request&&!m&&p.floor&&k[i].fire){
- w.say('站在自己莲花的前后左右相邻格，再按一下施法。',1.837)
+ w.say('站进莲花旁的亮圈，再推一次。',1.837)
  }
  }
- d.clue=d.hint.on?hintMove():null
+ if(w.t>2.6&&!d.hint.on&&!d.pause)d.hint.prompt(30)
+ // Each half can move in parallel on this board. Avoid telling a player
+ // to wait while their own shortest path is still available.
+ for(let i=0;i<2;i++)d.clues[i]=d.hint.on?hintMove(i):null
  return
  }
  for(let p of w.actors){
@@ -228,11 +227,12 @@ export function lily(w,{add,anchor,enter},save){
  if(!d.won){
  if(d.pause)return msg('两朵莲花都落在花印上了！')
  let m=d.over[i],q=cells[pos[i]]
- if(d.clue){
- let a=d.clue
- if(a.i!==i)return who(w,1-i,'让搭档先推一格')
- return msg('站进亮圈，按 {skill} 向'+dirs[a.h]+'推')
+ if(d.clues[i]){
+ let a=d.clues[i]
+ if(m?.back&&d.history.length)return msg('站进亮圈推莲 · 原地按 {skill} 撤回')
+ return msg(m?.h===a.h?'按 {skill} 向'+dirs[a.h]+'推':'去同色亮圈，按 {skill} 推莲')
  }
+ if(d.hint.on&&d.clues[1-i])return who(w,1-i,pos[i]===goals[i]?'莲花归位，等搭档':'搭档先推一格')
  if(m?.back)return msg(d.history.length?'按 {skill} 撤回上一步':'从莲花旁边推向同色花印')
  if(m)return msg('按 {skill} 向'+dirs[m.h]+'推'+petals[i]+'　长按提示')
  if(pos[i]===goals[i])return who(w,1-i,'莲花归位了，帮搭档看路')
@@ -254,11 +254,11 @@ export function lily(w,{add,anchor,enter},save){
  }
  function board(){
  if(d.won)return ''
- return '<em>烬推金莲</em>　各推入同色花印　<i>汐推青莲</i><br>站在相邻格推，站上莲花撤回　·　黑石挡路'
+ return '<em>烬推金莲</em>　<i>汐推青莲</i>　·　站上莲花可撤回'
  }
  function status(){
  let n=d.pool.pos.reduce((v,q,i)=>v+(d.pool.goals[i]===q),0)
- return ['双莲局　'+(d.n+1)+' / '+lengths+'　·　'+(d.won?'踏泉上岸':'归位 '+n+' / 2'),(d.n+n*.33+(d.won?(d.at[0]+d.at[1])*.34/6:0))/lengths]
+ return ['莲泉　·　'+(d.won?'踏泉上岸':'归位 '+n+' / 2'),(d.n+n*.33+(d.won?(d.at[0]+d.at[1])*.34/6:0))/lengths]
  }
  return {d,allowed,tile,hintMove,path,launch,before,adjust,air,after,guide,board,status,jumpGoal,shared:()=>!d.won,
   camera:{pitch:.496,radius:9.494,fov:57.82,ahead:1.681,air:true},keys:()=>['移动','跳跃',d.won?'':'推莲']}

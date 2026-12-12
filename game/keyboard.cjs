@@ -48,12 +48,17 @@ inspect(async ({key,p,advance,shot,ev,state,errors})=>{
  throw Error(tag+' expected '+a+' '+b+' got '+result)
  }
  }
+ const {paths}=await import('./adventure.js')
+ const intros=[]
  const {testStop}=await import('./tour.mjs')
  async function arrive(n,room=null,reach=0){
  let goal=room||n
  let cur=await ev(()=>[lab.s.screen,lab.world?.stage,lab.world?.room,lab.world?.place?.d?.reach||0])
  for(let j=0;j<34&&(cur[0]!=='play'||cur[1]!==n||cur[2]!==room||cur[3]!==reach);j++){
- await wait(9)
+ if(cur[0]==='cine'){
+ if(!intros.includes(n))intros.push(n)
+ await tap('Space',10)
+ }else await wait(9)
  cur=await ev(()=>[lab.s.screen,lab.world?.stage,lab.world?.room,lab.world?.place?.d?.reach||0])
  }
  assert.deepEqual(cur,['play',n,room,reach])
@@ -62,7 +67,8 @@ inspect(async ({key,p,advance,shot,ev,state,errors})=>{
  }
  async function play(id,room=null,extra=null){
  await arrive(id,room,extra?.reach||0)
- let tag=room||id,run=testStop(tag,solo,{quiet:true,resume:extra})
+ let warmup=await ev(()=>lab.world.frames)
+ let tag=room||id,run=testStop(tag,solo,{quiet:true,resume:extra,warmup})
  assert(run.w.solved)
  let columns=P.flat();sparse=1
  for(let [word,n]of run.log){
@@ -93,7 +99,7 @@ inspect(async ({key,p,advance,shot,ev,state,errors})=>{
  await floor('altar','altar','letter')
  await go(1,[],0,51,97)
  await play(0,'words')
- await play(0,'swing')
+ await play(0,'swing');await play(0,'dragon')
  if(cfg.includes('stop0'))return
  await arrive(1)
  await go(0,F,29,50);await floor('lift','west','lift')
@@ -114,16 +120,14 @@ inspect(async ({key,p,advance,shot,ev,state,errors})=>{
  await wait(94);await screen('bloom')
  await both(F,F,25,51)
  await floor('east','east','top')
- await play(1,'sluice')
- await play(1,'lily')
+ await play(1,'lily');await play(1,'deep')
  if(cfg.includes('stop1'))return
  for(let id of [3,4,5,6,7,8,9,10]){
- await play(id)
- if(id===5)await play(5,'loom')
- if(id===7)await play(7,'prism')
+ for(let room of paths[id])await play(id,room)
  if(cfg.includes('stop'+id))return
  }
- for(let reach=0;reach<3;reach++)await play(2,'voyage',{room:'voyage',reach})
+ await play(2,'voyage')
+ assert.deepEqual(intros,[0,1,3,4,5,6,7,8,9,10,2])
  await arrive(2)
  await screen('boat')
  await go(1,B,26);await fire(1,88)

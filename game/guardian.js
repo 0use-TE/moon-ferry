@@ -3,9 +3,9 @@ import {clamp,ease,mix,approach} from './world.js'
 import {msg,distance,direction} from './journey.js'
 const {abs,sin,cos,PI,max,min,hypot,floor,sign}=Math
 const arc=[
- {name:'拾光',steps:['0527146304','0527146304'],period:3.794},
- {name:'守望',steps:['713064260157','624150371462'],period:4.184},
- {name:'回澜',steps:['026175304261','405317026451'],period:3.586}]
+ {name:'拾光',steps:['05271','05271'],period:3.794},
+ {name:'守望',steps:['7130','6241'],period:4.184},
+ {name:'回澜',steps:['0261','4053'],period:3.586}]
 const total=arc.reduce((v,o)=>v+o.steps[0].length,0)
 export const centre=i=>i?6.238:-6.238,deckHeight=1.331,deckZ=2.181,radius=5.931
 export function point(i,j,len=3.964){
@@ -146,7 +146,7 @@ export function guardian(w,{anchor,add,enter},save){
  }
  }
  function after(k,dt){
- if(d.ending){d.enter+=dt;w.finishWhen(true,dt,3.871);return}
+ if(d.ending){d.enter+=dt;w.finishWhen(true,dt,2.596);return}
  if(!d.started){
  for(let i=0;i<2;i++)if(!d.ready[i]&&(k[i].use||k[i].fire||w.actors[i].request)){d.ready[i]=true;w.act(i,.437)}
  if(d.ready.every(Boolean)){d.started=true;w.emit({type:'breathe',i:2,n:0})}
@@ -168,7 +168,7 @@ export function guardian(w,{anchor,add,enter},save){
  for(let i=0;i<2;i++){
  let p=w.actors[i],r=d.spirits[i],q=d.beads[i]
  if(r.caught)continue
- let close=distance(p,q)<1.773
+ let close=distance(p,q)<1.931
  for(let v of d.wakes)if(!v.hit[i]){
  let dist=distance(p,v)
  if(!v.warn[i]&&predict(p,v)<.596){v.warn[i]=true;if(d.guard===-1)w.emit({type:'warn',i})}
@@ -192,10 +192,12 @@ export function guardian(w,{anchor,add,enter},save){
  }
  if(d.spirits.every(r=>r.caught)){
  if(!d.spirits.some(r=>r.wet))d.score++
- if(d.score>=19&&!w.picked)w.collect(2,w.actors[w.active])
+ if(d.score>=6&&!w.picked)w.collect(2,w.actors[w.active])
  d.done++;d.n++
  if(d.n>=size()){
- d.offering=true;memory.open()
+ d.offering=true
+ if(d.phase===1)memory.open()
+ else d.memory.closed=true
  }
  begin()
  if(d.offering||d.n%3===0)saveProgress()

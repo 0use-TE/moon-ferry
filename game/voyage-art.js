@@ -1,138 +1,217 @@
-import {makeGroup,colors as C,TAU,rv,halo,rng} from './craft'
-import {planks,dock,lantern,hanging,seal,rail,flower,movingBase} from './carving'
-import {building,twin,bank,focusRing,pad,lampLine} from './scenery'
-import {roof,pine,lotusField,pavilion,willow,rocks,paper} from './estuary'
-import {ferry} from './devices'
-import {letter} from './inscription'
+import {makeGroup,TAU,rng,color,rv,colors as C,put} from './craft'
+import {building,twin,dyes,board,lampLine,focusRing} from './scenery'
+import {seal,lantern,hanging,planks} from './carving'
+import {pine,willow,pavilion,roof,paper,lotusField,rocks} from './estuary'
+import {blossom,fireworks,shower} from './weather'
+import {riverX,riverW,courseLength,rapids} from './voyage'
 import {mix,ease,clamp} from './world'
-const {PI,sin,cos,max,abs}=Math
-export function voyageArt(ctx,root,w){
- const {d,rower,puzzle}=w.place
- let {b,g,pack}=building(ctx,root),R=rng(904+d.reach)
- const backdrop=bank(ctx,root,2,{margin:14.67,span:22.462,end:d.end.z-11.24,rows:22,rear:80,near:false})
- let ship=ferry(ctx,root,d.vessel)
- let posts=d.gates.map((v,j)=>{
- let r=makeGroup(root,0,0,v.z),plaques=[],halos=[]
- for(let x of [-11.962,-3.949,3.949,11.962]){
- let sign=x<0?-1:1
- b.pillar(x,.592,0,.726,.634,1.836,C.slate,12,2)
- b.pillar(x,4.044,0,.252,.184,6.887,C.crimson,12,1)
- for(let h of [1.363,1.768,6.536,7.236])b.pillar(x,h,0,.309,.311,.152,C.brass,10,3)
- b.box(x,6.472,0,1.411,.162,1.174,C.bark,.034)
- b.pillar(x,7.684,0,.306,.089,1.057,C.gold,8,3)
- lantern(b,g,x,8.158,0,.317,true)
- }
- b.box(0,7.122,0,24.77,.572,.718,0xa7411b,.058)
- b.box(0,6.869,.433,24.87,.107,.052,C.gold,.022,3)
- for(let k=0;k<3;k++){
- let x=d.columns[k]
- roof(b,x,7.224,0,8.094,3.783,1.446,false,true)
+const {sin,cos,PI,abs,min,max}=Math
+const amber=0xffc953,ink=0x5b2534,red=0xb32624,linen=0xffdf98,slate=0x35485b
+const side=i=>i?1:-1
+function skiff(ctx,root){
+ let hull=makeGroup(root),{b,g,pack}=building(ctx,hull)
+ // Narrow folded hull and stern. Rowlocks are lower than the gunwales,
+ // leaving the blades a clear sweep down to the real water plane.
  for(let s of [-1,1]){
- let X=x+2.473*s
- b.rod([X,6.781,0],[X,5.882,0],.023,C.brass,.021,5,3)
- lantern(b,g,X,5.578,.047,.31,true)
+ let a=[[0,1.337,-4.824],[s*1.752,.379,-2.871],[s*2.418,.236,-1.384],[s*2.461,.094,1.218],[s*1.791,.194,2.856],[0,.636,4.023]]
+ for(let j=0;j<5;j++){
+ let p=a[j],q=a[j+1],f=[p[0]*.58,-1.35,p[2]*.767],m=[q[0]*.58,-1.35,q[2]*.767]
+ b.facet(p,q,m,j%2?linen:0xe68729,5.644)
+ b.facet(p,f,m,j%2?0xe69a38:0xf7c46e,5.751)
+ b.rod(p,q,.058,0xffdd87,.063,6,6.691)
+ b.rod(p,m,.016,linen,.016,5,6.31)
  }
- let q=letter(r,x,5.257,.416,2.54,2.54,j%2?1:0)
- q.plate.rotation.x=-.294
- plaques.push(q)
- b.rod([x,5.243,0],[x,7.061,0],.091,C.brass,.08,6,3)
- pack(r)
- let corona=makeGroup(r,x,5.257,.412)
- b.ring(0,0,0,1.43,.055,0xffd166,8.157,null,33)
- for(let n=0;n<12;n++){
- let a=n*PI/6
- b.orb(1.619*sin(a),1.619*cos(a),0,.067,.071,.066,C.gold,5,7.512)
+ b.facet(a[0],a[1],[0,.162,-2.711],linen,5.919)
+ b.facet(a[5],a[4],[0,.176,2.651],0xc16b2e,5.762)
+ seal(b,s*1.376,.063,.109,.714,s>0?twin[1]:twin[0],true,s>0?1:0)
+ b.box(s*1.906,-.071,.021,.104,.178,4.536,C.brass,.027,3)
+ b.rod([s*1.382,.316,-2.786],[s*1.421,1.733,-2.681],.061,C.bark,.051,7)
+ b.rod([s*1.403,1.744,-2.68],[s*1.841,1.667,-2.623],.051,C.brass,.041,7,3)
+ lantern(b,g,s*1.847,1.192,-2.673,.37,true)
+ for(let k=0;k<3;k++)b.box(s*.694,.071,-1.757+k*1.217,.074,.04,.943,C.gold,.012,3)
  }
- g.at(0,0,.032,4.215,0xff9912,.379)
- pack(corona)
- halos.push(corona)
+ b.box(0,-.401,0,3.087,.717,4.834,C.bark,.071)
+ board(b,{x:0,y:0,z:0,w:3.75,d:5.027},0x954720)
+ b.box(0,.037,0,.621,.054,5.114,red,.015,4)
+ for(let k=0;k<=5;k++)b.orb(0,.07,2.335-k*.897,.049,.039,.051,amber,6,3)
+ pack()
+ return hull
+}
+function oar(ctx,root,i){
+ let shaft=makeGroup(root),{b,g,pack}=building(ctx,shaft),c=twin[i]
+ b.rod([0,-.41,0],[0,2.981,0],.058,0xb26026,.069,8)
+ b.rod([0,-.457,0],[0,.212,0],.065,C.heart,.066,8)
+ b.orb(0,-.367,0,.12,.13,.12,C.brass,8,3)
+ b.rod([0,2.346,0],[0,2.589,0],.083,C.brass,.089,8,3)
+ b.orb(0,3.347,0,.297,.811,.084,dyes[i],9,4)
+ b.orb(0,3.335,.039,.187,.707,.081,c,8,6.411)
+ b.orb(0,3.335,-.039,.187,.707,.081,c,8,6.411)
+ pack()
+ const axis=rv(0,1,0),tip=rv(0,0,0)
+ return (pos,v,t,d)=>{
+ let phase=v.stroke*TAU,power=v.pull
+ let dx=side(i)*(2.791-.411*power*sin(phase)),dz=.384-1.687*power*cos(phase)
+ let depth=-(2.046+power*.789*sin(phase))
+ tip.set(dx*cos(d.angle)+dz*sin(d.angle),depth,dz*cos(d.angle)-dx*sin(d.angle)).normalize()
+ shaft.position.copy(pos)
+ shaft.quaternion.setFromUnitVectors(axis,tip)
+ shaft.rotateY((i?1:-1)*.591)
  }
- for(let s of [-1,1]){
- let X=s*15.584
- rocks(b,X,-2.652,2.681,R(1.425,3.635),R)
- if(j%2===0)pavilion(b,g,X,1.238,-2.777,3.327,2,R,true)
- else willow(b,X,1.123,-2.577,6.23,-s,R)
- lotusField(b,g,s*12.497,4.69,1.53,R,10)
- for(let h=0;h<9;h++)paper(b,g,s*R(10,18),.022,R(-12,8),R(.111,.228),false,R)
- for(let h=0;h<9;h++)paper(b,g,s*R(6,19),R(8,23),R(-14,11),R(.146,.39),true,R)
- }
- pack(r,true)
- return {r,plaques,halos}
- })
- let marks=[0,1].map(i=>focusRing(ctx,root,i,1.49))
- let land=makeGroup(root)
- for(let [n,o]of [d.base,d.end].entries()){
- dock(b,g,o,24+n)
- for(let i=0;i<2;i++){
- let {x,z,y}=d.paths[i][n?d.last+1:0],s=i?1:-1
- pad(b,{x,y,z},i,1.352)
- b.pillar(6.941*s,y+1.782,z-1.902,.173,.137,3.658,C.crimson,8)
- lantern(b,g,6.941*s,y+3.568,z-1.902,.417,true)
- if(n){
- b.pillar(s*5.062,y+2.271,z-2.219,.237,.189,4.94,C.crimson,10)
- b.box(s*5.062,y+4.198,z-2.077,1.693,.213,1.191,C.gold,.055,3)
- lantern(b,g,x,y+3.16,z-2.271,.622,true)
- }
- }
- if(n){
- b.box(0,o.y+4.604,o.z-2.193,11.915,.652,1.215,C.bark,.072)
- roof(b,0,o.y+4.914,o.z-2.224,15.216,4.86,2.566,false,true)
- let text=letter(land,0,o.y+4.436,o.z-1.483,3.489,1.171,2,1)
- text.change(['灯谜渡','算珠渡','旧梦渡'][d.reach])
- }
- }
- for(let n=0;n<=d.last;n++){
+}
+function zone(ctx,root,j,R){
+ let start=j*32,sidewalk=makeGroup(root),{b,g,pack}=building(ctx,sidewalk)
+ let garden=start<212,pond=start>=212&&start<442,rock=start>=442&&start<651,town=start>=651
  for(let a of [-1,1]){
- let x=a*11.156,z=d.base.z-n*5.733
- if(n%2)pine(b,x,.481,z,R(4.234,6.813),-a,R,n%3===0,true)
- else hanging(b,g,x,.419,z,-a,1.224)
- rocks(b,x,z,1.849,R(1.123,2.184),R)
- lotusField(b,g,x-a*2.14,z,1.881,R,8)
+ let samples=[]
+ for(let k=0;k<=16;k++){
+ let s=start+2*k,x=riverX(s)+a*riverW(s),z=1.11-s
+ samples.push([[x,-.341,z],[x+1.558*a,1.439,z],[x+6.2*a,2.071,z],[x+10.482*a,.328,z]])
  }
- if(n%3===2)lampLine(b,g,[-12.91,11.677,d.base.z-n*5.733],[12.91,11.677,d.base.z-n*5.733],1.786,11,.212)
+ b.sheet(samples,rock?0x485368:garden?0x73986b:0x315548,2,a===1,(u,v)=>color(rock?slate:garden?0x75905b:0x37654b,.854+.083*cos(u*6.845+v*4.624)))
+ for(let k=0;k<8;k++){
+ let s=start+k*4,Z=1.11-s,X=riverX(s)+a*(riverW(s)+.517)
+ b.orb(X+a*1.471,.872,Z,3.87,R(.91,2.241),3.481,color(rock?slate:0x3d5659,R(.687,1.24)),6,0,[R(-.241,.214),R(0,3),R(-.314,.372)])
+ if(rock){
+ let y=R(9.154,23.783)
+ b.orb(X+4.287*a,y*.342,Z,5.721,y,6.166,color(slate,R(.625,1.318)),6,0,[.047,R(-.069,.136),.066*a])
+ for(let k=0;k<4;k++){
+ let dx=X+a*R(1.639,2.231)
+ b.pillar(dx,1.975,Z+R(-1.848,1.747),.448,.154,R(3.179,9.863),k%2?0x377c89:0x5b74b4,5,5.65,[R(-.162,.264),0,-a*.116])
  }
- pack(land)
- let tiles=d.slabs.map(o=>[o,movingBase(ctx,land,o)])
- let arrow=makeGroup(root)
- for(let n=0;n<3;n++)for(let s of [-1,1]){
- b.rod([s*.344,0,n*.467],[0,0,n*.467-.291],.041,0xffed88,.063,6,7.571)
+ if(k%2===0)g.at(X-a*2.913,2.238,Z,6.663,0x72ccfa,.321)
+ }else if(garden){
+ if(k%2===0)blossom(b,X+3.037*a,1.078,Z,R(6.57,10.138),-a,R)
+ else pine(b,X+4.128*a,1.912,Z,R(6.36,8.912),-a,R,false,true)
+ }else if(pond){
+ if(k%3===1)willow(b,X+3.071*a,2.13,Z,7.632,-a,R)
+ if(k%2===0)lotusField(b,g,X-2.566*a,Z,2.088,R,12)
+ if(k===3)pavilion(b,g,X+3.847*a,1.821,Z,4.884,2,R,true)
+ }else{
+ if(k%2===0)pavilion(b,g,X+a*4.852,1.978,Z,R(4.652,6.271),k%4===2?3:2,R,true)
+ if(k%2===1)hanging(b,g,X*.997-a*1.772,2.063,Z,-a,1.143)
+ paper(b,g,X-a*R(1.8,7.49),R(5.878,18.581),Z,R(.341,.817),true,R)
  }
- pack(arrow)
+ if(k%2===0){
+ let x=riverX(s)+a*(riverW(s)-1.14)
+ b.pillar(x,.783,Z,.147,.126,1.763,ink,7)
+ lantern(b,g,x,1.888,Z,.361,true)
+ }
+ }
+ }
+ if(rock){
+ let x=riverX(start+14),z=1.11-start-14
+ for(let s of [-1,1]){
+ b.rod([x+s*17,10.11,z],[x,16.138,z],5.113,slate,3.413,6)
+ for(let n=0;n<5;n++){
+ let h=R(1.141,3.172)
+ b.pillar(x+s*n*1.781,12.81-.264*n,z,.086,.529,h,0x48819c,6,5.674)
+ }
+ }
+ }
+ if(town){
+ let x=riverX(start+18),z=1.11-start-18
+ lampLine(b,g,[x-18,12.611,z],[x+18,12.611,z],2.43,15,.334)
+ }
+ pack(sidewalk,true)
+ return {group:sidewalk,s:start}
+}
+function marker(ctx,root,q,R){
+ let {b,g,pack}=building(ctx,root),o=makeGroup(root,q.x,.041,q.z),spin=null
+ if(q.kind==='rock'||q.kind==='lotus'){
+ if(q.kind==='rock'){
+ for(let j=0;j<6;j++)b.orb(R(-1.333,1.336),.573,R(-.76,.761),R(1.216,1.774),R(.979,2.779),2.416,color(slate,R(.63,1.212)),6,0,[.27,R(0,3),.45])
+ }else{
+ b.pillar(0,.519,0,2.266,2.431,1.263,0x237365,19)
+ for(let k=0;k<9;k++){
+ let a=k*TAU/9
+ b.orb(1.677*sin(a),1.233,1.676*cos(a),.674,.381,1.082,0xe44a6a,7,5.749,[.596,a,0])
+ }
+ b.orb(0,1.467,0,1.477,.391,1.471,0xffbf49,11,5.887)
+ }
+ b.ring(0,.23,0,2.789,.064,0xff7541,7.746)
+ b.pillar(0,2.371,0,.038,.031,3.513,ink,6)
+ b.facet([0,4.157,0],[0,3.119,0],[1.821,3.611,0],0xff5221,6.083)
+ for(let a of [-1,1])b.rod([-.451*a,2.239,1.419],[.451*a,3.132,1.419],.078,0xff5525,.073,6,7.956)
+ }else if(q.kind==='light'){
+ spin=makeGroup(o)
+ lantern(b,g,0,2.56,0,.931,true)
+ for(let r of [2.941,3.113])b.ring(0,2.344,0,r,.071,0xffc432,7.984,null,39)
+ for(let j=0;j<12;j++){
+ let a=j*PI/6
+ g.at(3*sin(a),2.344+3*cos(a),0,2.761,0xffd364,.61)
+ }
+ pack(spin,false,false)
+ }else if(q.kind==='boost'||q.kind==='ramp'){
+ let jump=q.kind==='ramp',c=jump?amber:0x32fbe5
+ if(jump){
+ b.box(0,.371,2.731,9.676,.294,6.34,0xbc612b,.061,1,[.191,0,0])
+ for(let a of [-1,1])b.box(4.621*a,.621,2.741,.181,.157,6.377,amber,.021,6.273,[.191,0,0])
+ }
+ for(let j=0;j<4;j++)for(let a of [-1,1]){
+ b.rod([a*3,jump?.97-.177*j:.166,1.39+j*1.226],[0,jump?1.374-.186*j:.176,j*1.226],.139,c,.131,7,7.894)
+ }
+ }else if(q.kind==='log'){
+ b.rod([-11,.472,0],[11,.472,0],.544,0x7d3a1e,.581,12)
+ for(let j=-5;j<=5;j++){
+ b.ring(j*1.933,.482,0,.558,.081,C.gold,6.637,[0,PI/2,0],13)
+ if(j%2===0)for(let s of [-1,1])b.rod([j*1.928+s*.628,1.343,0],[j*1.928,2.311,0],.112,0xffe578,.111,6,7.816)
+ }
+ }else{
+ for(let a of [-1,1]){
+ b.pillar(a*10,5.417,0,.587,.516,11.542,red)
+ for(let j=0;j<5;j++)b.pillar(a*10,6.415+.948*j,0,.648,.638,.113,C.brass)
+ lantern(b,g,a*7.711,7.977,0,.736,true)
+ }
+ b.box(0,9.731,0,21.977,.689,1.431,ink)
+ roof(b,0,10.139,0,24.816,5.393,3.396,false,true)
+ }
+ pack(o,true)
+ return (d,t,z,x)=>{
+ o.visible=z<14&&z> -90&&!d.cleared.includes(q.i)
+ if(!o.visible)return
+ o.position.set(x,.079+.079*sin(t*3.3+q.i),z)
+ if(spin)spin.rotation.y=.251*sin(t*1.469+q.i)
+ }
+}
+export function voyageArt(ctx,root,w){
+ let d=w.place.d,R=rng(45343),ship=skiff(ctx,root),paddles=[0,1].map(i=>oar(ctx,root,i)),motion=makeGroup(root)
+ let bursts=fireworks(ctx,root,7,2.125),next=682
+ let flurry=shower(root,{n:622,sz:63,sx:46,sy:29,r:.071,wind:1.426,len:1.645,tint:0xffc070})
+ let sections=[]
+ for(let j=-1;j<=29;j++)sections.push(zone(ctx,motion,j,R))
+ let points=rapids.map(q=>marker(ctx,root,q,R))
+ const nextWake=Array.from({length:16},(_,j)=>{
+ let {b,g,pack}=building(ctx,root),o=makeGroup(root)
+ b.orb(0,0,0,.197,.061,.293,0xd5fffb,6,6.384);pack(o,true)
+ return o
+ })
  function animate(t,a){
- backdrop(t)
- let vessel=d.vessel,x=mix(vessel.px,vessel.x,a),z=mix(vessel.pz,vessel.z,a)
- ctx.boatCentre.value.set(x,d.dock?0:1,z)
- ship.root.position.set(x,mix(vessel.py,vessel.y,a),z)
- ship.body.rotation.z=.021*cos(t*2.081)-d.helm*.041
- ship.body.rotation.x=.016*sin(t*2.17)
- ship.body.rotation.y=-d.helm*.036
- for(let [j,{r,plaques,halos}]of posts.entries()){
- r.visible=z+19>d.gates[j].z&&z-90<d.gates[j].z
- if(!r.visible)continue
- for(let [k,u]of plaques.entries()){
- let g0=d.gates[j],lit=g0.lit.includes(k),mark=d.guide===j&&(d.hint.on?puzzle()[0]===k:d.lane===k&&abs(d.x-d.columns[k])<1.9)
- u.change(g0.marks[k],lit||mark,j<d.guide&&!lit)
- let halo=halos[k];halo.visible=lit||mark
- halo.rotation.z=t*.929;halo.rotation.x=-.294
+ let x=mix(d.vessel.px,d.x,a),y=mix(d.vessel.py,d.vessel.y,a)
+ ctx.boatCentre.value.set(x,d.high>.49?0:1,1.11)
+ ship.position.set(x,y,1.11);ship.rotation.set(d.pitch,d.angle,d.roll,'YXZ')
+ let flow=d.s-(1-a)*d.speed/120
+ motion.position.z=flow
+ for(let {s,group}of sections)group.visible=flow-s<54&&s-flow<94
+ for(let [j,q]of rapids.entries())points[j](d,t,q.z+flow,w.place.local(q))
+ flurry(t,d.x,7,-16)
+ for(let [j,o]of nextWake.entries()){
+ let side=j%2?-1:1,u=(t*1.176+j*.139)%1,yaw=d.angle
+ o.visible=d.speed>2.83&&d.high<.872
+ if(!o.visible)continue
+ o.position.set(x+side*(2.413+1.92*u)+sin(yaw)*2,.061+.281*sin(PI*u),1.77+u*5.747)
+ o.scale.setScalar(.984-.714*u)
  }
+ if(d.s>next){
+ let far=d.s+R(28,50)
+ bursts.burst(riverX(far)+R(-13,13),R(7,15),-R(14,40),w.t,1.122);next+=7.571
  }
- for(let i=0;i<2;i++){
- let m=marks[i],n=d.at[i],v=d.paths[i][n]
- m.visible=d.dock&&v&&!d.lit[i][n]&&n!==d.last
- if(m.visible){m.position.set(v.x,v.y+.04,v.z);m.rotation.y=t*(i?1:-1)}
- }
- land.visible=z<d.port+65.212
- for(let [o,item]of tiles){
- item.root.visible=o.scale>.002
- if(!item.root.visible)continue
- item.root.position.set(mix(o.px,o.x,a),mix(o.py,o.y,a)-(1-o.scale)*1.041,o.z)
- item.root.scale.setScalar(.317+.683*o.scale)
- }
- arrow.visible=d.dock&&d.at.some(n=>n<0);arrow.position.set(0,vessel.y+.129+.031*sin(t*4.52),z-4.717)
+ bursts.animate(w.t)
  }
  function view(){
- let o=d.vessel
- return {eye:[d.x*.713,12.78,o.z+13.873],look:[d.x*.712,1.53,o.z-6.551],fov:56.18}
+ let bank=riverX(d.s+14.1)
+ return {eye:[.688*d.x+.312*riverX(d.s),8.723+d.high*.59,12.826],
+ look:[d.x*.414+bank*.586,1.013+d.high*.31,-8.219],fov:55.294+d.boost*1.471}
  }
- return {animate,view,usesView:()=>!d.dock,span:19}
+ return {animate,view,span:19,grip(i,p){paddles[i](p.hand,d.paddles[i],w.t,d)},
+ shot:f=>({eye:[-9.138+f*9.184,4.712+f*4.052,8.467+f*4.971],look:[.169,1.762,-.34-6.386*f],fov:55.91})}
 }
