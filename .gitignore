@@ -1,0 +1,9 @@
+node_modules/
+game/test.html
+game/t-*.png
+game/timing-*.json
+game/road*.json
+game/keys-*.json
+*.log
+Thumbs.db
+.DS_Store

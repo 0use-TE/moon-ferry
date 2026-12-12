@@ -1,0 +1,17 @@
+import {prismArt} from './prism-art'
+import {loomArt} from './loom-art'
+import {lilyArt} from './lily-art'
+import {swingArt} from './swing-art'
+import {voyageArt} from './voyage-art'
+import {wordsArt} from './words-art'
+import {sluiceArt} from './sluice-art'
+import {marketArt} from './market-art'
+import {drumsArt} from './drums-art'
+import {millArt} from './mill-art'
+import {streamArt} from './stream-art'
+import {mirrorsArt} from './mirrors-art'
+import {windArt} from './wind-art'
+import {cloudArt} from './cloud-art'
+import {guardianArt} from './guardian-art'
+const arts={prism:prismArt,loom:loomArt,lily:lilyArt,swing:swingArt,voyage:voyageArt,words:wordsArt,sluice:sluiceArt,3:marketArt,4:drumsArt,5:millArt,6:streamArt,7:mirrorsArt,8:windArt,9:cloudArt,10:guardianArt}
+export const createSite=(ctx,root,w)=>arts[w.room||w.stage](ctx,root,w)

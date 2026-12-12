@@ -1,0 +1,21 @@
+{
+  "name": "moon-ferry",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "月渡 · 归灯 | Two-player 3D puzzle adventure",
+  "scripts": {
+    "build": "node game/build.cjs",
+    "test": "cd game && node tour.mjs && node prism-test.mjs && node resumes.mjs && node coasts.mjs && node forgiveness.mjs && node trials.mjs",
+    "test:keyboard": "cd game && node build.cjs --test && node keyboard.cjs && node keyboard.cjs solo",
+    "test:browser": "cd game && node build.cjs --test && node safety.cjs && node saves.cjs && node inputs-test.cjs && node rebind.cjs && node touch-test.cjs && node dash-test.cjs && node production.cjs ../docs/index.html"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "meshoptimizer": "1.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0"
+  }
+}

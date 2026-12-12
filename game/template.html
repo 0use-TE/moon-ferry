@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#061829">
+<meta name="color-scheme" content="dark">
+<title>月渡 · 归灯　Moon Ferry</title>
+<style>GAME_STYLE</style>
+</head>
+<body>
+<svg aria-hidden="true" class="library" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="fox" viewBox="0 0 48 48">
+<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M4 5Q18 10 19 14Q25 12 30 14Q35 9 45 5L40 24L46 27Q36 29 26 41Q24 43 22 41Q12 30 2 27L8 23ZM8 10L12 21L16 16ZM40 10L32 16L36 21ZM13 25Q17 26 21 29Q15 31 13 25M35 25Q31 26 27 29Q33 31 35 25M21 36L27 36L24 39Z"/>
+</symbol>
+<symbol id="hare" viewBox="0 0 48 48"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M18 21C10 14 9 1 15 2C20 2 23 12 22 19L27 19C27 8 36 5 40 11Q45 16 39 24Q38 15 34 17L31 21Q39 25 39 34Q38 43 24 43Q8 43 8 33Q8 25 18 21M14 12L19 19L17 11L15 8ZM15 30C15 34 19 34 19 30C19 26 15 26 15 30M29 30C29 34 33 34 33 30C33 26 29 26 29 30M22 35L26 35L24 37Z"/></symbol>
+<symbol id="sun" viewBox="0 0 32 32"><path d="M19 2C20 11 10 11 10 18C8 17 8 15 8 14C2 25 12 30 16 30C27 31 30 18 23 11C24 17 21 17 21 17Q24 8 19 2Z"/><path d="M15 29C11 27 13 22 17 20Q16 23 19 25Q21 28 17 30"/></symbol>
+<symbol id="lotus" viewBox="0 0 32 32"><path d="M16 5C8 14 10 19 16 26C22 19 24 14 16 5M11 14Q8 10 3 9Q3 24 16 26Q29 24 29 9Q24 10 21 14M5 18L1 18Q3 29 16 26Q28 29 31 18L27 18"/></symbol>
+<symbol id="moon" viewBox="0 0 36 36"><path fill="currentColor" stroke="none" d="M26 4A15 15 0 1 0 33 22Q26 30 17 23Q7 12 26 4M21 16Q25 15 26 10Q27 15 32 16Q27 17 26 22Q25 17 21 16"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0"/></symbol>
+<symbol id="boat" viewBox="0 0 40 40"><path d="M2 15L20 22L38 15L28 29H12ZM10 18L11 11L23 7L29 18M13 29L20 22L27 29M7 33Q12 32 16 34T25 34T34 33"/></symbol>
+<symbol id="sound" viewBox="0 0 28 28"><path d="M5 11H9L15 6V22L9 17H5ZM19 10Q23 14 19 18M22 6Q29 14 22 22"/></symbol>
+<symbol id="silence" viewBox="0 0 28 28"><path d="M4 11H9L15 6V22L9 17H4ZM19 11L25 17M19 17L25 11"/></symbol>
+<symbol id="expand" viewBox="0 0 28 28"><path d="M5 11V5H11M17 5H23V11M23 17V23H17M11 23H5V17"/></symbol>
+<symbol id="book" viewBox="0 0 28 28"><path d="M14 23C10 20 6 20 3 20V6Q9 5 14 9Q18 5 25 6V20Q19 20 14 23V9M7 11L10 12M7 15L10 16M18 12L21 11M18 16L21 15"/></symbol>
+<symbol id="pause" viewBox="0 0 28 28"><path d="M10 7V21M18 7V21" stroke-width="3.3"/></symbol>
+<symbol id="play" viewBox="0 0 28 28"><path d="M9 6L22 14L9 22Z" fill="currentColor"/></symbol>
+<symbol id="arrow" viewBox="0 0 28 28"><path d="M4 14H23M17 8L23 14L17 20"/></symbol>
+<symbol id="swap" viewBox="0 0 28 28"><path d="M4 10H23L18 5M24 18H5L10 23"/></symbol>
+<symbol id="pin" viewBox="0 0 32 36"><path d="M16 3L28 15L16 27L4 15ZM12 29L16 33L20 29"/><path d="M16 10L21 15L16 20L11 15Z" fill="currentColor"/></symbol>
+<symbol id="orbit" viewBox="0 0 32 32"><path d="M6 15C-1 17 0 24 16 24C34 24 33 15 25 14M13 20L17 24L13 28M14 5A7 7 0 1 0 21 16A8 8 0 0 1 14 5Z"/><path d="M23 4Q23 8 27 8Q23 8 23 12Q23 8 19 8Q23 8 23 4Z" fill="currentColor"/></symbol>
+<symbol id="recenterIcon" viewBox="0 0 28 28"><path d="M5 10V5H10M18 5H23V10M5 18V23H10M18 23H23V18M18 14A4 4 0 1 1 10 14A4 4 0 1 1 18 14Z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
+<symbol id="pad" viewBox="0 0 32 32"><path d="M9 9Q4 9 3 17T6 24L10 21H22L26 24Q31 24 29 17T23 9ZM8 15H14M11 12V18M22 13H22.1M20 16H20.1"/></symbol>
+</defs>
+</svg>
+<main id="wrap" tabindex="-1">
+ <div id="stage"></div>
+ <div id="shadows"></div>
+ <div id="title" class="screen" hidden>
+  <section class="hero">
+   <div class="wordmark"><h1>月渡</h1><span class="seal">归<br>灯</span></div>
+   <div class="english"><i></i>MOON FERRY<i></i></div>
+   <div class="modes">
+    <button class="choice" id="continue" hidden><svg><use href="#play"/></svg><span>继续归途</span><small></small></button>
+    <button class="choice" id="coop"><span class="pair"><svg><use href="#fox"/></svg><svg><use href="#hare"/></svg></span><span>双人同行</span><small>本地分屏</small></button>
+    <button class="choice" id="solo"><svg><use href="#swap"/></svg><span>单人启程</span><small>切换角色</small></button>
+   </div>
+  </section>
+  <div class="edition"><svg><use href="#boat"/></svg>第一关<span>归 灯</span></div>
+ </div>
+ <section id="gallery" class="screen" aria-label="角色图鉴" hidden>
+  <button id="gohome" title="返回主菜单　Esc"><svg><use href="#arrow"/></svg>回到渡口</button>
+  <section id="card">
+   <div class="english"><i></i>角色图鉴<i></i></div>
+   <div id="roster"><button><svg><use href="#fox"/></svg>烬</button><button><svg><use href="#hare"/></svg>汐</button><button><svg><use href="#boat"/></svg>双人</button></div>
+   <header><h2 id="person"></h2><span id="calling"></span></header>
+   <p id="bio"></p><div id="gift"></div>
+  </section>
+  <div id="gHint">拖动旋转　·　滚轮缩放　·　双击回正</div>
+  <div id="gCam">
+   <button class="icon" id="turntable" aria-label="自动旋转" title="自动旋转　T"><svg><use href="#orbit"/></svg></button>
+   <button class="icon" id="closer" aria-label="放大" title="放大"><svg viewBox="0 0 28 28"><path d="M6 14H22M14 6V22"/></svg></button>
+   <button class="icon" id="further" aria-label="缩小" title="缩小"><svg viewBox="0 0 28 28"><path d="M6 14H22"/></svg></button>
+   <button class="icon" id="recenter" aria-label="回正" title="回正　R"><svg><use href="#recenterIcon"/></svg></button>
+  </div>
+  <div id="demos"><button id="holdAnim" title="播放 / 暂停　空格"></button><div id="demo"></div><button id="pace" title="慢放　Z"></button></div>
+ </section>
+ <div id="hud" class="screen" hidden>
+  <div id="panels"><div class="panel"></div><div class="panel"></div></div>
+  <div class="seam"></div>
+  <div id="chapter"><span id="act"></span><i></i><div id="steps"></div></div>
+  <div id="moons"><svg><use href="#moon"/></svg><span></span></div>
+  <button id="swapHero"><kbd>Tab</kbd><svg><use href="#swap"/></svg><span>切换角色</span></button>
+  <div id="objective"><div id="paceText"></div><div class="progress"><i></i></div></div>
+  <button id="getHint" title="只提示下一步　G" hidden>提示 <kbd>G</kbd></button><div id="puzzle" hidden></div><div id="toast"></div>
+ </div>
+ <div id="cine" class="screen" hidden>
+  <div class="bar top"></div><div class="bar bot"></div>
+  <div id="sceneTitle"><div id="scn" class="english"></div><h2></h2></div>
+  <div id="talk"></div>
+  <button id="skip">跳过 <kbd>空格</kbd></button>
+ </div>
+ <div id="finish" class="screen" hidden>
+  <div class="letter">
+   <div class="eyebrow">第一关　·　归灯</div>
+   <h2>见信如晤</h2>
+   <div class="line"><i></i><svg><use href="#boat"/></svg><i></i></div>
+   <p>拆开河灯，里面竟藏着两封信。<br>一封是烬的，一封是汐的。<br>信上写着同一句话。</p>
+   <blockquote>“别淋雨过桥了。<br>今天，换我去找你。”</blockquote>
+   <div id="souvenir"></div><div id="resultTime"></div>
+   <div class="choices"><button id="again" class="small">再玩一次</button><button id="home" class="small">回到渡口</button></div>
+  </div>
+ </div>
+ <nav id="tools" hidden>
+  <button id="portraits" class="icon" aria-label="角色图鉴" title="角色图鉴　V"><svg><use href="#orbit"/></svg>角色图鉴</button>
+  <button id="help" class="icon" title="按键说明　H" aria-label="按键说明"><svg><use href="#book"/></svg></button>
+  <button id="mute" class="icon" title="声音　M" aria-label="切换声音"><svg><use href="#sound"/></svg></button>
+  <button id="full" class="icon" title="全屏" aria-label="切换全屏"><svg><use href="#expand"/></svg></button>
+  <button id="pauseB" class="icon" title="暂停　Esc" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+ </nav>
+ <div id="touch" hidden>
+  <div id="stick"><i></i></div><button id="jumpTouch">跳</button><button id="actTouch">燃</button><button id="swapTouch"><svg><use href="#swap"/></svg></button>
+ </div>
+ <div class="screen" id="modal" hidden>
+  <section id="guideSheet" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+   <button id="closeB" class="icon" aria-label="关闭"><svg><use href="#close"/></svg></button>
+   <div class="eyebrow">MOON FERRY</div><h2 id="dialogTitle"></h2>
+   <div id="guide"></div>
+   <section id="mapSheet">
+    <header><strong>归灯行程</strong><span id="journeyInfo"></span></header>
+    <div id="routeList"></div>
+    <footer><div><strong id="routeLabel"></strong><span id="routeHint"></span><span id="moonHint"></span></div>
+     <button id="routeMode"></button><button id="goStop">从这里出发</button></footer>
+   </section>
+   <div id="quality"><span>画面</span><button data-q="auto">自动</button><button data-q="2">精细</button><button data-q="1">均衡</button><button data-q="0">流畅</button><button id="editKeys">自定义按键</button></div>
+   <div class="choices">
+    <button class="small" id="resume">继续</button>
+    <button class="small" id="replayB">回看序幕</button><button class="small" id="retry">重试本段</button>
+    <button class="small" id="back">回到渡口</button>
+   </div>
+  </section>
+  <section id="keyboardSheet" class="dialog" role="dialog" aria-modal="true" aria-labelledby="bindTitle" hidden>
+   <div class="eyebrow">MOON FERRY</div><h2 id="bindTitle">自定义按键</h2>
+   <p id="bindNotice" role="status"></p>
+   <div id="bindTable"></div>
+   <p class="reserved">保留快捷键　Tab / C 换人　G 提示　M 声音　V 图鉴　H / Esc 暂停</p>
+   <div class="choices"><button class="small" id="bindingsBack">保存</button>
+    <button class="small" id="bindingsAlt">双人字母键</button><button class="small" id="bindingsDefault">恢复默认</button><button class="small" id="bindingsCancel">取消</button>
+   </div>
+  </section>
+ </div>
+ <div id="curtain" class="screen"></div>
+ <div id="loading" class="screen">
+  <svg><use href="#boat"/></svg><strong>月 渡</strong><span>正在点亮河灯</span>
+ </div>
+</main>
+<script type="text/plain" id="actors">ACTOR_BIN</script>
+<script type="text/plain" id="matte">MATTE_SRC</script>
+<script type="text/plain" id="clouds">PINNACLE_SRC</script>
+<script>GAME_CODE</script>
+</body></html>
